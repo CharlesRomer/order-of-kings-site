@@ -173,8 +173,11 @@ window.EVENT_CONFIG = {
     e.preventDefault();
     track('cta_clicked', { location: a.dataset.toForm });
     if (a.dataset.toForm === 'hero') track('hero_cta_clicked');
+    const nameInput = $('input[name="full_name"]', box);
+    // Focus immediately inside the tap: iPhone Safari and the Facebook/Instagram in-app browsers only open the
+    // keyboard when focus happens in the same user gesture. Then bring the whole form card into view.
+    try { nameInput && nameInput.focus({ preventScroll: true }); } catch (err) { nameInput && nameInput.focus(); }
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => $('input[name="full_name"]', box)?.focus({ preventScroll: true }), 650);
   }));
 
   // ── Registration form ──
@@ -209,7 +212,7 @@ window.EVENT_CONFIG = {
           new Promise(res => setTimeout(() => res(tzCountry), 1500)), // never wait longer than 1.5s
         ]),
         countryOrder: ['us', 'ca', 'gb', 'au', 'nz', 'za'],
-        separateDialCode: true,
+        separateDialCode: false, // typing "+" must not open the country search (it swallowed numbers typed in +44 / +1 format)
         countrySearch: true,
         formatAsYouType: true,
         strictMode: false, // lenient: never stop people typing their number
@@ -264,6 +267,17 @@ window.EVENT_CONFIG = {
         data.phone_country = (iti.getSelectedCountry() || {}).iso2 || '';
       } else if (/^\+/.test(data.phone) && phoneDigits.length >= 8 && phoneDigits.length <= 15) {
         e164 = '+' + phoneDigits; // widget not loaded yet but the number was typed in international format
+      } else {
+        // Widget not loaded yet (slow connection): convert local numbers for the main markets using the country
+        // guessed from the device time zone, so GHL still gets a usable international number.
+        const d = phoneDigits, cc = tzCountry;
+        if ((cc === 'us' || cc === 'ca') && d.length === 10) e164 = '+1' + d;
+        else if ((cc === 'us' || cc === 'ca') && d.length === 11 && d[0] === '1') e164 = '+' + d;
+        else if (cc === 'gb' && d.length === 11 && d[0] === '0') e164 = '+44' + d.slice(1);
+        else if (cc === 'au' && d.length === 10 && d[0] === '0') e164 = '+61' + d.slice(1);
+        else if (cc === 'nz' && d.length >= 9 && d.length <= 11 && d[0] === '0') e164 = '+64' + d.slice(1);
+        else if (cc === 'za' && d.length === 10 && d[0] === '0') e164 = '+27' + d.slice(1);
+        if (e164) data.phone_country = cc;
       }
       data.phone = e164;
       // SMS consent: separate, optional, unchecked by default. Sent as true/false; GHL blocks texts when false.
@@ -280,7 +294,7 @@ window.EVENT_CONFIG = {
       }
       if (!phoneOk) {
         formError('phone', phoneDigits.length ? 'too_short' : 'missing');
-        err.textContent = 'Please add your mobile number.';
+        err.textContent = phoneDigits.length ? 'That mobile number looks too short. Please check it.' : 'Please add your mobile number.';
         return;
       }
       // No usable number -> we can't text them, whatever the box says
@@ -291,6 +305,10 @@ window.EVENT_CONFIG = {
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { if (qs.get(k)) data[k] = qs.get(k); });
       data.page = location.href;
       data.hero_variant = window.DB_HERO || '';
+      // Diagnostics: was analytics / the Meta pixel blocked (ad blockers), which in-app browser, connection
+      data.ph_loaded = !!(window.posthog && window.posthog.__loaded);
+      data.pixel_loaded = !!(window.fbq && window.fbq.instance);
+      data.in_app = /FBAN|FBAV|FB_IAB|FBIOS/.test(navigator.userAgent) ? 'facebook' : /Instagram/.test(navigator.userAgent) ? 'instagram' : 'none';
       data.timezone = rawTz || localTz;
       data.registered_at = new Date().toISOString();
       try { data.ph_id = window.posthog && posthog.get_distinct_id ? posthog.get_distinct_id() : ''; } catch (e) {}
@@ -336,6 +354,7 @@ window.EVENT_CONFIG = {
 
       const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now() };
       saveReg(regInfo);
+      window.__ebRegistered = true; // lets analytics.js tell a successful exit from an abandoned form
       if (window.fbq) await new Promise(r => setTimeout(r, 350)); // let the pixel request leave before redirecting
       location.href = 'vip#r=' + b64url(JSON.stringify(regInfo));
     });

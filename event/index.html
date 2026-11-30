@@ -22,8 +22,9 @@
   <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/css/intlTelInput.min.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="event.css" />
   <title>Designed Backwards · Free 2-Day Live Workshop with Dan Romer</title>
   <meta name="description" content="A free 2-day live workshop for Christian business owners who feel stuck, worn out, or unsure what they're building anymore. December 8 &amp; 9, live with Dan Romer." />
@@ -109,21 +110,26 @@
           <div class="card form-card" id="register">
             <h2 class="h3">Save your free seat</h2>
             <p class="sub">Two live sessions, about 90 minutes each. Bring your wife on Day 2.</p>
-            <form id="register-form" name="registration" method="POST" data-netlify="true" netlify-honeypot="company" novalidate onsubmit="if (!window.__ebReady) { event.preventDefault(); this.setAttribute('data-pending', '1'); }">
+            <form id="register-form" name="registration" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
               <input type="hidden" name="form-name" value="registration" />
               <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
-              <div class="field"><label for="f-first">Full name</label><input id="f-first" name="full_name" autocomplete="name" required /></div>
-              <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-              <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" name="phone" autocomplete="tel" required /><p class="phone-hint" hidden>Check the number and the flag. You can still continue.</p></div>
+              <div class="field"><label for="f-first">Full name</label><input id="f-first" name="full_name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" required /></div>
+              <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required /></div>
+              <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" enterkeyhint="done" required /><p class="phone-hint" hidden>Check the number and the flag. You can still continue.</p></div>
               <label class="sms-optin" for="f-sms">
                 <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
                 <span><strong class="sms-benefit">Text me the live link so I don't miss it.</strong> <small class="sms-legal">Yes, text me about Designed Backwards. I agree to receive event reminders and updates by text from Order of Kings (Goshen Tribe) at the number above. Message frequency varies. Consent is not required to register. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. <a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.goshenites.com/sms-terms" target="_blank" rel="noopener">SMS Terms</a></small></span>
               </label>
-              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="phone_raw" /><input type="hidden" name="hero_variant" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="phone_raw" /><input type="hidden" name="hero_variant" /><input type="hidden" name="ph_loaded" /><input type="hidden" name="pixel_loaded" /><input type="hidden" name="in_app" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" />
               <button type="submit" class="btn btn-primary btn-block">Save my seat →</button>
               <div class="form-error" role="alert"></div>
               <p class="consent">Free. Join link sent by email.</p>
             </form>
+            <script>
+              // Submitted before event.js finished loading (slow connection): hold the submit; event.js replays it when ready.
+              // (Kept out of an inline onsubmit attribute because Netlify's form processing rewrites that attribute and breaks it.)
+              document.getElementById('register-form').addEventListener('submit', function (e) { if (!window.__ebReady) { e.preventDefault(); this.setAttribute('data-pending', '1'); } });
+            </script>
             <div class="countdown" data-countdown><span data-cd-label>Day 1 starts in</span><b data-cd-text>—</b></div>
           </div>
         </div>
@@ -411,5 +417,6 @@
   <div class="m-cta" id="mCta"><a href="#register" class="btn btn-primary" data-to-form="mobile-sticky">Save my free seat →</a></div>
 
   <script src="event.js"></script>
+  <script src="analytics.js" async></script>
 </body>
 </html>
