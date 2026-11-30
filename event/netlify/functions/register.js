@@ -25,25 +25,34 @@ exports.handler = async function (event) {
   if (isEvent && !/^\S+@\S+\.\S+$/.test(String(d.email || ''))) return { statusCode: 400, body: 'Missing email' };
   if (!isEvent && (!d.email || !d.first_name)) return { statusCode: 400, body: 'Missing fields' };
 
+  // Phone safety for GHL: only send `phone` when it is a valid international number (E.164). Anything else goes
+  // to phone_raw, so a malformed number can never make GHL's contact step fail.
+  const E164 = /^\+[1-9]\d{7,14}$/;
+  const cleanPhone = E164.test(String(d.phone || '').trim()) ? String(d.phone).trim() : '';
+  const rawPhone = String(d.phone_raw || (cleanPhone ? '' : d.phone) || '').slice(0, 40);
+  const smsOk = (d.sms_consent === true || d.sms_consent === 'true') && !!cleanPhone; // can't text without a usable number
+
   const payload = isEvent ? {
     event: d.event,
     email: String(d.email).trim().toLowerCase().slice(0, 200),
     first_name: String(d.first_name || '').slice(0, 80),
     last_name: String(d.last_name || '').slice(0, 120),
-    phone: String(d.phone || '').slice(0, 40),
+    phone: cleanPhone,
   } : {
     first_name: String(d.first_name).slice(0, 80),
     last_name: String(d.last_name || '').slice(0, 120),
     full_name: String(d.full_name || d.first_name).slice(0, 200),
     phone_country: String(d.phone_country || '').slice(0, 2),
     email: String(d.email).slice(0, 200),
-    phone: String(d.phone || '').slice(0, 40),
+    phone: cleanPhone,
+    phone_raw: cleanPhone ? '' : rawPhone,
+    hero_variant: String(d.hero_variant || '').slice(0, 20),
     // SMS consent (checkbox on the form, unchecked by default). Boolean for GHL; texts go only to sms_consent === true.
-    sms_consent: d.sms_consent === true || d.sms_consent === 'true',
-    sms_consent_at: d.sms_consent === true || d.sms_consent === 'true' ? String(d.sms_consent_at || new Date().toISOString()) : '',
-    sms_consent_text: String(d.sms_consent_text || '').slice(0, 600),
+    sms_consent: smsOk,
+    sms_consent_at: smsOk ? String(d.sms_consent_at || new Date().toISOString()) : '',
+    sms_consent_text: smsOk ? String(d.sms_consent_text || '').slice(0, 600) : '',
     sms_consent_source: d.page || 'event.orderofkings.org',
-    tags: ['designed-backwards', 'designed-backwards-ga'].concat(d.sms_consent === true || d.sms_consent === 'true' ? ['sms-opt-in'] : []),
+    tags: ['designed-backwards', 'designed-backwards-ga'].concat(smsOk ? ['sms-opt-in'] : []),
     event: 'Designed Backwards',
     source: 'event.orderofkings.org',
     utm_source: d.utm_source || '', utm_medium: d.utm_medium || '', utm_campaign: d.utm_campaign || '',
@@ -91,7 +100,7 @@ async function sendMetaRegistration(d, headers) {
   try {
     const h = k => headers[k] || headers[k.toLowerCase()] || '';
     const email = String(d.email || '').trim().toLowerCase();
-    const phone = String(d.phone || '').replace(/\D/g, '');            // digits only, incl. country code, no +
+    const phone = /^\+[1-9]\d{7,14}$/.test(String(d.phone || '').trim()) ? String(d.phone).replace(/\D/g, '') : ''; // valid E.164 only; digits incl. country code, no +
     const fn = String(d.first_name || '').trim().toLowerCase();
     const ln = String(d.last_name || '').trim().toLowerCase();
     const user_data = {

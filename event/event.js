@@ -59,7 +59,10 @@ window.EVENT_CONFIG = {
   const ptEt = (d) => `${timeShort(d, 'America/Los_Angeles')} PT / ${timeShort(d, 'America/New_York')} ET`;
   // Visitor's own time zone (from their device). Every date and time on the page is shown in it,
   // with the Pacific time alongside so it matches emails, texts and what Dan says live.
-  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Los_Angeles';
+  const rawTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  // Devices that report UTC (some in-app browsers / misconfigured phones) get "10 AM PT / 1 PM ET" instead of a UTC time
+  const tzUnknown = !rawTz || /^(UTC|GMT|Etc\/)/.test(rawTz) || rawTz === 'Etc';
+  const localTz = tzUnknown ? 'America/Los_Angeles' : rawTz;
   const tzAbbr = d => { const a = fmt(d, { timeZoneName: 'short' }, localTz).split(' ').pop(); return /^(GMT|UTC)[+-]/.test(a) ? 'your time' : a; };
   const tzLong = (new Intl.DateTimeFormat('en-US', { timeZone: localTz, timeZoneName: 'long' }).formatToParts(day1).find(x => x.type === 'timeZoneName') || {}).value || localTz;
   const sameAsPacific = timeShort(day1, localTz) === timeShort(day1, 'America/Los_Angeles') && fmt(day1, { day: 'numeric' }, localTz) === fmt(day1, { day: 'numeric' }, 'America/Los_Angeles');
@@ -74,8 +77,9 @@ window.EVENT_CONFIG = {
     'day2-short': day(day2, { weekday: 'short', month: 'short', day: 'numeric' }),
     'dates-long': sameMonth ? `${day(day1, { month: 'long', day: 'numeric' })} & ${day(day2, { day: 'numeric' })}` : `${day(day1, { month: 'long', day: 'numeric' })} & ${day(day2, { month: 'long', day: 'numeric' })}`,
     'dates-short': sameMonth ? `${day(day1, { month: 'short', day: 'numeric' })} & ${day(day2, { day: 'numeric' })}` : `${day(day1, { month: 'short', day: 'numeric' })} & ${day(day2, { month: 'short', day: 'numeric' })}`,
-    'session-time': smartTime(day1),
-    'vip-time': smartTime(addMin(day1, -C.vipMinutesBefore)),
+    'session-time': tzUnknown ? ptEt(day1) : smartTime(day1),
+    'pt-time-short': `${timeShort(day1, 'America/Los_Angeles')} PT`,
+    'vip-time': tzUnknown ? ptEt(addMin(day1, -C.vipMinutesBefore)) : smartTime(addMin(day1, -C.vipMinutesBefore)),
     'pt-time': ptEt(day1),
     'local-time': `${timeShort(day1, localTz)} ${tzAbbr(day1)}`,
     'tz-name': sameAsPacific ? 'Pacific Time' : tzLong,
@@ -168,8 +172,9 @@ window.EVENT_CONFIG = {
     if (!box) return;
     e.preventDefault();
     track('cta_clicked', { location: a.dataset.toForm });
+    if (a.dataset.toForm === 'hero') track('hero_cta_clicked');
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => $('input[name="first_name"]', box)?.focus({ preventScroll: true }), 650);
+    setTimeout(() => $('input[name="full_name"]', box)?.focus({ preventScroll: true }), 650);
   }));
 
   // ── Registration form ──
@@ -194,19 +199,47 @@ window.EVENT_CONFIG = {
     })();
     const smsBoxEl = $('#f-sms', form);
     if (smsBoxEl) smsBoxEl.addEventListener('change', () => { if (smsBoxEl.checked) { smsBoxEl.closest('label').classList.remove('needs-check'); const e = $('.form-error', form); if (e && /tick the box/.test(e.textContent)) e.textContent = ''; } });
+    // Phone widget (flag + dial code). Loaded after this script so the form works even while it downloads.
     let iti = null;
-    if (phoneEl && window.intlTelInput) {
+    const initIti = () => {
+      if (iti || !phoneEl || !window.intlTelInput) return;
       iti = window.intlTelInput(phoneEl, {
-        initialCountryLookup: () => fetch('/.netlify/functions/geo', { cache: 'no-store' })
-          .then(r => r.ok ? r.json() : {}).then(j => j.country || tzCountry).catch(() => tzCountry),
+        initialCountryLookup: () => Promise.race([
+          fetch('/.netlify/functions/geo', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => j.country || tzCountry).catch(() => tzCountry),
+          new Promise(res => setTimeout(() => res(tzCountry), 1500)), // never wait longer than 1.5s
+        ]),
         countryOrder: ['us', 'ca', 'gb', 'au', 'nz', 'za'],
         separateDialCode: true,
         countrySearch: true,
         formatAsYouType: true,
-        strictMode: true,
+        strictMode: false, // lenient: never stop people typing their number
+      });
+    };
+    if (phoneEl) {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/js/intlTelInputWithUtils.min.js';
+      sc.async = true; sc.onload = initIti; document.head.appendChild(sc);
+      // Soft, non-blocking hint when the number doesn't look valid for the selected country
+      phoneEl.addEventListener('blur', () => {
+        const hint = $('.phone-hint', form); if (!hint) return;
+        const digits = (phoneEl.value || '').replace(/\D/g, '');
+        hint.hidden = !(digits.length >= 7 && iti && !iti.isValidNumber());
       });
     }
-    form.addEventListener('input', () => { if (!started) { started = true; track('reg_form_started'); } });
+
+    // Real form starts only: a trusted pointer or key press in a field (autofill and scripted focus don't count)
+    const markStarted = ev => {
+      if (started || !ev.isTrusted) return;
+      const f = ev.target && ev.target.closest && ev.target.closest('input, textarea, select');
+      if (!f || f.type === 'hidden' || f.name === 'company') return;
+      started = true;
+      track('reg_form_started', { ms_since_load: Math.round(performance.now()), trigger: ev.type, field: f.name || f.id || '' });
+    };
+    form.addEventListener('pointerdown', markStarted, true);
+    form.addEventListener('keydown', markStarted, true);
+    const submitBtn = $('button[type="submit"]', form);
+    if (submitBtn) submitBtn.addEventListener('click', ev => { if (ev.isTrusted) track('reg_submit_clicked'); });
+    const formError = (field, reason) => track('reg_form_error', { field, reason });
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -220,38 +253,45 @@ window.EVENT_CONFIG = {
       data.last_name = nameParts.join(' ');
       data.email = (data.email || '').trim().toLowerCase();
       data.phone = (data.phone || '').trim();
-      // Full international number (E.164, e.g. +15551234567) + the chosen country
-      let phoneOk = data.phone.replace(/\D/g, '').length >= 7;
+      // Phone (required, lenient): accept anything with 7+ digits. GHL only gets `phone` when it's a valid
+      // international number (E.164); otherwise phone is blank and the raw input goes in phone_raw.
+      data.phone_raw = data.phone;
+      const phoneDigits = data.phone.replace(/\D/g, '');
+      const phoneOk = phoneDigits.length >= 7;
+      let e164 = '';
       if (iti) {
-        phoneOk = iti.isValidNumber();
-        if (phoneOk) data.phone = iti.getNumber();
+        try { if (iti.isValidNumber()) e164 = iti.getNumber(); } catch (e) {}
         data.phone_country = (iti.getSelectedCountry() || {}).iso2 || '';
+      } else if (/^\+/.test(data.phone) && phoneDigits.length >= 8 && phoneDigits.length <= 15) {
+        e164 = '+' + phoneDigits; // widget not loaded yet but the number was typed in international format
       }
+      data.phone = e164;
       // SMS consent: separate, optional, unchecked by default. Sent as true/false; GHL blocks texts when false.
       const smsBox = $('#f-sms', form);
       const smsYes = !!(smsBox && smsBox.checked);
       data.sms_consent = smsYes ? 'true' : 'false';
       data.sms_consent_at = smsYes ? new Date().toISOString() : '';
       data.sms_consent_text = smsYes ? (smsBox.closest('label').innerText || '').replace(/\s+/g, ' ').trim() : '';
+      if (!data.full_name) formError('full_name', 'missing');
+      if (!/^\S+@\S+\.\S+$/.test(data.email)) formError('email', data.email ? 'invalid' : 'missing');
       if (!data.full_name || !/^\S+@\S+\.\S+$/.test(data.email)) {
         err.textContent = 'Please add your full name and a valid email.';
         return;
       }
-      if (!smsYes) {
-        err.textContent = 'Please tick the box to get event reminders by text. It\'s required to register.';
-        smsBox && smsBox.closest('label').classList.add('needs-check');
-        return;
-      }
       if (!phoneOk) {
-        err.textContent = "That mobile number doesn't look right for the selected country. Check the number and the flag.";
+        formError('phone', phoneDigits.length ? 'too_short' : 'missing');
+        err.textContent = 'Please add your mobile number.';
         return;
       }
+      // No usable number -> we can't text them, whatever the box says
+      if (!data.phone) { data.sms_consent = 'false'; data.sms_consent_at = ''; data.sms_consent_text = ''; }
 
       // Attribution
       const qs = new URLSearchParams(location.search);
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(k => { if (qs.get(k)) data[k] = qs.get(k); });
       data.page = location.href;
-      data.timezone = localTz;
+      data.hero_variant = window.DB_HERO || '';
+      data.timezone = rawTz || localTz;
       data.registered_at = new Date().toISOString();
       try { data.ph_id = window.posthog && posthog.get_distinct_id ? posthog.get_distinct_id() : ''; } catch (e) {}
       // Meta: one shared event ID for the browser pixel + server (Conversions API) event, so Meta counts it once
@@ -283,7 +323,7 @@ window.EVENT_CONFIG = {
         posthog.identify(data.email, {
           email: data.email, name: data.full_name, first_name: data.first_name, last_name: data.last_name,
           phone: data.phone, phone_country: data.phone_country || '', sms_consent: data.sms_consent === 'true',
-          timezone: data.timezone, db_registered: true, db_registered_at: data.registered_at,
+          timezone: data.timezone, db_registered: true, db_registered_at: data.registered_at, hero_variant: data.hero_variant,
         }, {
           db_first_utm_source: data.utm_source || '', db_first_utm_medium: data.utm_medium || '', db_first_utm_campaign: data.utm_campaign || '',
           db_first_utm_content: data.utm_content || '', db_first_page: data.page,
@@ -299,6 +339,9 @@ window.EVENT_CONFIG = {
       if (window.fbq) await new Promise(r => setTimeout(r, 350)); // let the pixel request leave before redirecting
       location.href = 'vip#r=' + b64url(JSON.stringify(regInfo));
     });
+    // The page is ready: process a submit that was tapped before this script finished loading
+    window.__ebReady = true;
+    if (form.getAttribute('data-pending') === '1') { form.removeAttribute('data-pending'); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }
   }
 
   // ── VIP upsell ──
