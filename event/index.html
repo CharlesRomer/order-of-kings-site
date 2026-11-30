@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // Test A (first screen): assign Control/Variant instantly, before anything renders. Sticky per visitor (cookie + storage).
+    // QA override: ?hero=control or ?hero=variant
+    (function () {
+      var v = '', q = '';
+      try { q = new URLSearchParams(location.search).get('hero') || ''; } catch (e) {}
+      if (q === 'control' || q === 'variant') v = q;
+      if (!v) { var m = document.cookie.match(/(?:^|; )db_hero=(control|variant)/); if (m) v = m[1]; }
+      if (!v) { try { v = localStorage.getItem('db_hero') || ''; } catch (e) {} }
+      if (v !== 'control' && v !== 'variant') v = Math.random() < 0.5 ? 'control' : 'variant';
+      document.cookie = 'db_hero=' + v + '; path=/; max-age=' + 60 * 60 * 24 * 60 + '; SameSite=Lax';
+      try { localStorage.setItem('db_hero', v); } catch (e) {}
+      document.documentElement.setAttribute('data-hero', v);
+      window.DB_HERO = v;
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="img/logo.png" />
@@ -27,6 +43,8 @@
         ['properties', '$set', '$set_once'].forEach(function (k) { var o = ev && ev[k]; if (o) for (var p in o) o[p] = clean(o[p]); });
         return ev;
       }});
+    posthog.register({ hero_variant: window.DB_HERO });
+    posthog.people && posthog.people.set_once && posthog.people.set_once({ db_first_hero_variant: window.DB_HERO });
     // Exclude your own visits: open any event page once with ?internal=1 in each browser/device (?internal=0 to undo)
     (function(){ var q = new URLSearchParams(location.search).get('internal'); if (q === '1') { posthog.opt_out_capturing(); try { localStorage.setItem('ook_internal', '1'); } catch (e) {} } else if (q === '0') { posthog.opt_in_capturing(); try { localStorage.removeItem('ook_internal'); } catch (e) {} } })();
     </script>
@@ -61,9 +79,16 @@
   <header class="hero">
     <div class="container">
       <div class="hero-head">
-        <span class="label">Free 2-day live workshop · <span data-fill="dates-short">Dec 8 &amp; 9</span></span>
-        <h1 class="h1 hero-h1"><span class="kw">Stuck</span> in the <span class="kw">business</span>. No clarity on your <span class="kw">assignment</span> from <span class="kw">God</span>. Further from Him than you want to be. Your <span class="kw">life</span> is screaming for an <span class="kw os-mark">operating system.<svg class="pencil" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="pencilTex" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.6" numOctaves="2" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="0.035 1.1" numOctaves="3" seed="3" result="speck"/><feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.25" result="holes"/><feComposite in="rough" in2="holes" operator="in"/></filter></defs><g filter="url(#pencilTex)"><path class="p1" d="M4 27 C 70 25, 140 20, 205 15 S 330 6, 396 2"/><path class="p2" d="M12 30 C 88 27, 158 22, 222 17 S 334 9, 390 6"/><path class="p3" d="M8 24 C 80 22, 150 18, 215 13 S 332 5, 392 1"/></g></svg></span></h1>
-        <p class="lead">If faith and work feel like two different lives, and some part of you wonders if you're letting God down, you're not the only one. Two live sessions with Dan Romer to find the operating system underneath it, and put it in place.</p>
+        <div class="hv-control">
+          <span class="label">Free 2-day live workshop for business owners · <span data-fill="dates-short">Dec 8 &amp; 9</span></span>
+          <h1 class="h1 hero-h1"><span class="kw">Stuck</span> in the <span class="kw">business</span>. No clarity on your <span class="kw">assignment</span> from <span class="kw">God</span>. Further from Him than you want to be. Your <span class="kw">life</span> is screaming for an <span class="kw os-mark">operating system.<svg class="pencil" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="pencilTex" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.6" numOctaves="2" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="0.035 1.1" numOctaves="3" seed="3" result="speck"/><feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.25" result="holes"/><feComposite in="rough" in2="holes" operator="in"/></filter></defs><g filter="url(#pencilTex)"><path class="p1" d="M4 27 C 70 25, 140 20, 205 15 S 330 6, 396 2"/><path class="p2" d="M12 30 C 88 27, 158 22, 222 17 S 334 9, 390 6"/><path class="p3" d="M8 24 C 80 22, 150 18, 215 13 S 332 5, 392 1"/></g></svg></span></h1>
+          <p class="lead">If faith and work feel like two different lives, and some part of you wonders if you're letting God down, you're not the only one. Two live sessions with Dan Romer to find the operating system underneath it, and put it in place.</p>
+        </div>
+        <div class="hv-variant">
+          <h1 class="h1 hero-h1 hero-h1-v">Free 2-day live workshop for <span class="kw">Christian business owners</span></h1>
+          <p class="lead">Put your business, family and faith back in the right order, without giving any of it up. Live with Dan Romer · <span data-fill="dates-short">Dec 8 &amp; 9</span>, <span data-fill="pt-time-short">10 AM PT</span></p>
+          <a href="#register" class="btn btn-primary btn-block hero-cta" data-to-form="hero">Save my free seat →</a>
+        </div>
       </div>
 
       <div class="hero-grid">
@@ -84,20 +109,20 @@
           <div class="card form-card" id="register">
             <h2 class="h3">Save your free seat</h2>
             <p class="sub">Two live sessions, about 90 minutes each. Bring your wife on Day 2.</p>
-            <form id="register-form" name="registration" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+            <form id="register-form" name="registration" method="POST" data-netlify="true" netlify-honeypot="company" novalidate onsubmit="if (!window.__ebReady) { event.preventDefault(); this.setAttribute('data-pending', '1'); }">
               <input type="hidden" name="form-name" value="registration" />
               <div class="hp" aria-hidden="true"><input name="company" tabindex="-1" autocomplete="off" aria-label="company" /></div>
               <div class="field"><label for="f-first">Full name</label><input id="f-first" name="full_name" autocomplete="name" required /></div>
               <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" required /></div>
-              <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" name="phone" autocomplete="tel" required /></div>
+              <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" name="phone" autocomplete="tel" required /><p class="phone-hint" hidden>Check the number and the flag. You can still continue.</p></div>
               <label class="sms-optin" for="f-sms">
-                <input id="f-sms" type="checkbox" name="sms_consent" value="true" required />
-                <span><strong>Yes, text me about Designed Backwards.</strong> I agree to receive event reminders and updates by text from Order of Kings (Goshen Tribe) at the number above. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. <a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.goshenites.com/sms-terms" target="_blank" rel="noopener">SMS Terms</a></span>
+                <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
+                <span><strong class="sms-benefit">Text me the live link so I don't miss it.</strong> <small class="sms-legal">Yes, text me about Designed Backwards. I agree to receive event reminders and updates by text from Order of Kings (Goshen Tribe) at the number above. Message frequency varies. Consent is not required to register. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. <a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.goshenites.com/sms-terms" target="_blank" rel="noopener">SMS Terms</a></small></span>
               </label>
-              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="phone_raw" /><input type="hidden" name="hero_variant" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" />
               <button type="submit" class="btn btn-primary btn-block">Save my seat →</button>
               <div class="form-error" role="alert"></div>
-              <p class="consent">We'll send your join link and reminders by email.</p>
+              <p class="consent">Free. Join link sent by email.</p>
             </form>
             <div class="countdown" data-countdown><span data-cd-label>Day 1 starts in</span><b data-cd-text>—</b></div>
           </div>
@@ -385,7 +410,6 @@
 
   <div class="m-cta" id="mCta"><a href="#register" class="btn btn-primary" data-to-form="mobile-sticky">Save my free seat →</a></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@29.5.12/dist/js/intlTelInputWithUtils.min.js"></script>
   <script src="event.js"></script>
 </body>
 </html>
