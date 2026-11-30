@@ -564,3 +564,7 @@ html[data-hero="variant"] .nav .btn-outline { background: var(--blue); color: #f
 
 /* ── Phone: soft, non-blocking hint ── */
 .phone-hint { margin-top: 6px; font-size: 12.5px; color: #fbbf24; }
+
+/* Autofill detection hook for analytics.js (no visual change) */
+@keyframes ebAutofill { from { opacity: 1; } to { opacity: 1; } }
+input:-webkit-autofill { animation-name: ebAutofill; animation-duration: 1ms; }
