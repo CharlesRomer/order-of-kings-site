@@ -60,8 +60,35 @@
       <div class="hero-head">
         <span class="label">Registration confirmed</span>
         <h1 class="h1">You're in. <span class="accent">Here's what to do next.</span></h1>
-        <p class="lead">Your join link is on its way by email. Take the three steps below before Day 1.</p>
+        <p class="lead">Two things to do before Day 1. Your join link is on its way by email.</p>
         <div class="vip-badge">VIP confirmed · receipt sent to your email</div>
+      </div>
+
+      <!-- The 2 steps (layout steps_top_v2): calendar (compact) + scorecard (main action) -->
+      <div class="next-steps" id="next-steps">
+        <div class="card nstep nstep-cal" data-step="1">
+          <div class="nstep-head"><span class="nstep-dot">1</span><div><span class="nstep-label">Step 1</span><h2 class="h4">Put both days on your calendar</h2></div></div>
+          <p class="nstep-body">Block <span data-fill="dates-short">Dec 8 &amp; 9</span> like a meeting you can't move.<span class="vip-only"> Your VIP hours are included too.</span></p>
+          <div class="actions">
+              <a class="btn btn-cal btn-sm" data-gcal="both" href="#" target="_blank" rel="noopener"><img src="img/gcal.png" alt="" />Add to Calendar</a>
+              <a class="btn btn-cal btn-sm vip-only-inline" data-gcal="vip" href="#" target="_blank" rel="noopener"><img src="img/gcal.png" alt="" />Add VIP hours to Calendar</a>
+              <a class="btn btn-outline btn-sm" data-ics href="designed-backwards.ics"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Apple / Outlook</a>
+          </div>
+          <p class="cal-help">"Add to Calendar" adds both days to Google Calendar. Apple / Outlook: on a phone it opens your calendar app; on a computer it downloads a file. Open that file and both days are added.</p>
+        </div>
+        <div class="card nstep nstep-score" data-step="2">
+          <div class="nstep-head"><span class="nstep-dot">2</span><div><span class="nstep-label">Step 2</span><h2 class="h4">Get your Designed Backwards score</h2></div></div>
+          <p class="nstep-body">5 minutes. You'll get a score out of 25 for your faith, your family and your finances, so you can see which part of your life is running on leftovers. Bring it to Day 1. Dan builds on it live.</p>
+          <div class="score-mock" role="img" aria-label="Example scorecard result: Faith 18 of 25, Family 11 of 25, Finance 21 of 25.">
+            <div class="sm-head" aria-hidden="true"><span>Your Designed Backwards score</span><em>Example</em></div>
+            <div class="sm-row" aria-hidden="true"><span>Faith</span><div class="sm-bar"><i style="--v:0.72"></i></div><b>18<small> / 25</small></b></div>
+            <div class="sm-row sm-low" aria-hidden="true"><span>Family</span><div class="sm-bar"><i style="--v:0.44"></i></div><b>11<small> / 25</small></b></div>
+            <div class="sm-row" aria-hidden="true"><span>Finance</span><div class="sm-bar"><i style="--v:0.84"></i></div><b>21<small> / 25</small></b></div>
+            <p class="sm-foot" aria-hidden="true">Weakest area: <strong>Family</strong></p>
+          </div>
+          <a class="btn btn-primary btn-block nstep-cta" data-scorecard href="#" target="_blank" rel="noopener">Get my score →</a>
+          <p class="nstep-note">5 minutes · private · results on screen when you finish</p>
+        </div>
       </div>
 
       <div class="sessions">
@@ -84,7 +111,7 @@
             <img src="img/day2-thumb.jpg" alt="Day 2: Installing the Operating System, live with Dan Romer" />
           </div>
           <div class="session-body">
-            <div class="session-top"><span class="session-day">Day 2 · Bring your wife</span><span class="live-badge"><i></i>Live · 90 min</span></div>
+            <div class="session-top"><span class="session-day">Day 2</span><span class="live-badge"><i></i>Live · 90 min</span></div>
             <h3 class="h3">Installing the Operating System</h3>
             <div class="session-host"><img src="img/dan-headshot.jpg" alt="" /><span>Dan Romer</span></div>
             <div class="session-when">
@@ -96,47 +123,11 @@
       </div>
       <div class="card when-row highlight vip-only vip-row"><h3 class="h4">VIP hour with Dan</h3><span class="t">Both days · <span data-fill="vip-time">9 AM PT</span></span></div>
       <p class="tz-line">Dates and times above are shown in your time zone (<span data-fill="tz-name">Pacific Time</span>). Fixed time: <strong>10 AM Pacific / 1 PM Eastern</strong><span class="vip-only"> (VIP hour 9 AM Pacific / 12 PM Eastern)</span>.</p>
-      <a class="scroll-cue" href="#next-steps" aria-label="Scroll to your next steps"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></a>
     </div>
   </header>
 
-  <section class="section alt" id="next-steps">
+  <section class="section alt conf-note">
     <div class="container narrow">
-      <div class="section-head">
-        <span class="label">Before Day 1</span>
-        <h2 class="h2">Three things to do now</h2>
-      </div>
-      <div class="when-list">
-        <div class="card step-card">
-          <div class="n">1</div>
-          <div>
-            <h3 class="h4">Put both days on your calendar</h3>
-            <p>Block it like a meeting you can't move.<span class="vip-only"> Your VIP hours are included too.</span></p>
-            <div class="actions">
-              <a class="btn btn-cal btn-sm" data-gcal="both" href="#" target="_blank" rel="noopener"><img src="img/gcal.png" alt="" />Add to Calendar</a>
-              <a class="btn btn-cal btn-sm vip-only-inline" data-gcal="vip" href="#" target="_blank" rel="noopener"><img src="img/gcal.png" alt="" />Add VIP hours to Calendar</a>
-              <a class="btn btn-outline btn-sm" data-ics href="designed-backwards.ics"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Apple / Outlook</a>
-            </div>
-            <p class="cal-help">"Add to Calendar" adds both days to Google Calendar. Apple / Outlook: on a phone it opens your calendar app; on a computer it downloads a file. Open that file and both days are added.</p>
-          </div>
-        </div>
-        <div class="card step-card">
-          <div class="n">2</div>
-          <div>
-            <h3 class="h4">Take your 3-minute scorecard</h3>
-            <p>Just a few short minutes on your faith, your family and your finances. Your wife can take the family part with you. Bring your score to Day 1.</p>
-            <div class="actions"><a class="btn btn-primary btn-sm" data-scorecard href="#" target="_blank" rel="noopener">Take the scorecard →</a></div>
-          </div>
-        </div>
-        <div class="card step-card">
-          <div class="n">3</div>
-          <div>
-            <h3 class="h4">Ask your wife to join you on Day 2</h3>
-            <p>She's lived this season with you. She should be in the room when you talk about fixing it.</p>
-            <div class="actions"><button class="btn btn-outline btn-sm" data-share-wife>Send her the details</button></div>
-          </div>
-        </div>
-      </div>
       <p class="muted small center" style="margin-top:28px">If you opted in to texts, we'll text you 24 hours before, 1 hour before and when we go live. Can't find the email? Check spam, or write to <a data-support-link href="mailto:support@orderofkings.org" data-fill="support-email">support@orderofkings.org</a>.</p>
     </div>
   </section>
