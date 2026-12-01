@@ -18,11 +18,12 @@
     })();
   </script>
   <script>
-    // Revenue question mode (kill switch): 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
+    // Revenue question mode (kill switch): 'popup' = one-tap pop-up right after a successful registration (default),
+    // 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
     // Default below; the live value comes from the PostHog feature flag "revenue_question_mode" (event.js), cached here.
-    // QA override for this tab: ?rq=first|post|off
+    // QA override for this tab: ?rq=popup|first|post|off
     (function () {
-      var DEFAULT = 'first', ok = /^(first|post|off)$/, m = DEFAULT, q = '', qa = false;
+      var DEFAULT = 'popup', ok = /^(popup|first|post|off)$/, m = DEFAULT, q = '', qa = false;
       try { q = new URLSearchParams(location.search).get('rq') || ''; } catch (e) {}
       if (ok.test(q)) { m = q; qa = true; try { sessionStorage.setItem('db_rq_qa', q); } catch (e) {} }
       else { try { var s = sessionStorage.getItem('db_rq_qa'); if (ok.test(s || '')) { m = s; qa = true; } else { s = localStorage.getItem('db_rq_mode'); if (ok.test(s || '')) m = s; } } catch (e) {} }
@@ -101,7 +102,7 @@
         <div class="hv-variant">
           <span class="label">Free 2-day live workshop for Christian business owners</span>
           <h1 class="h1 hero-h1 hero-h1-v">Build a business that <span class="kw">runs without you</span>, and get your <span class="kw">family and faith</span> back in order.</h1>
-          <p class="lead">Put your business, family and faith back in the right order, without giving any of it up. Live with Dan Romer · <span data-fill="dates-short">Dec 8 &amp; 9</span>, <span data-fill="pt-time-short">10 AM PT</span></p>
+          <p class="lead">Two live sessions with Dan Romer · <span data-fill="dates-short">Dec 8 &amp; 9</span>, <span data-fill="pt-time-short">10 AM PT</span>. The order of priorities that lets an owner step back from the business without losing his family or his faith.</p>
           <a href="#register" class="btn btn-primary btn-block hero-cta" data-to-form="hero">Save my free seat →</a>
         </div>
       </div>
@@ -438,6 +439,26 @@
       </div>
     </div>
   </footer>
+
+  <!-- Revenue question, 'popup' mode: shown after a successful registration (registration is already complete).
+       No close button; background clicks and Esc do nothing; only Skip or an answer continues to /vip. -->
+  <div class="rq-modal" id="rq-modal" role="dialog" aria-modal="true" aria-labelledby="rq-modal-title" hidden>
+    <div class="rq-modal-box card">
+      <div class="rq rq-popup" data-rq-group="popup">
+        <p class="rq-saved">Your seat is saved. <span aria-hidden="true">✓</span></p>
+        <p class="rq-title" id="rq-modal-title">One last tap: what's your business revenue? <span>(last 12 months, USD)</span></p>
+        <div class="rq-opts">
+          <button type="button" class="rq-opt" data-rq-val="under_100k" aria-pressed="false">Under $100K</button>
+          <button type="button" class="rq-opt" data-rq-val="100k_250k" aria-pressed="false">$100K&ndash;$250K</button>
+          <button type="button" class="rq-opt" data-rq-val="250k_1m" aria-pressed="false">$250K&ndash;$1M</button>
+          <button type="button" class="rq-opt" data-rq-val="1m_plus" aria-pressed="false">$1M+</button>
+          <button type="button" class="rq-opt rq-wide" data-rq-val="not_owner" aria-pressed="false">Not a business owner yet</button>
+        </div>
+        <p class="rq-note">So Dan can tailor the workshop to you. Never shared.</p>
+        <button type="button" class="rq-skip rq-skip-popup" data-rq-popup-skip>Skip</button>
+      </div>
+    </div>
+  </div>
 
   <div class="m-cta" id="mCta"><a href="#register" class="btn btn-primary" data-to-form="mobile-sticky">Save my free seat →</a></div>
 
