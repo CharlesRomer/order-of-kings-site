@@ -167,12 +167,13 @@ window.EVENT_CONFIG = {
   if (mCta && regEl) new IntersectionObserver(es => { const e = es[0]; mCta.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(regEl);
 
   // ── Revenue question (one tap) ──
-  // Mode: 'first' (on the registration form), 'post' (optional, top of /vip), 'off'. Set before paint in the page <head>
+  // Mode: 'popup' (default: pop-up after a successful registration), 'first' (on the registration form), 'post' (optional, top of /vip), 'off'. Set before paint in the page <head>
   // (default + cached value + ?rq= QA override); the live value is the PostHog feature flag "revenue_question_mode".
-  const RQ_MODES = ['first', 'post', 'off'];
+  const RQ_MODES = ['popup', 'first', 'post', 'off'];
   const RQ_BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_plus'];
   const RQ_QUALIFIED = ['100k_250k', '250k_1m', '1m_plus']; // $100K+
-  let rqMode = RQ_MODES.includes(window.DB_RQ) ? window.DB_RQ : 'first';
+  let rqMode = RQ_MODES.includes(window.DB_RQ) ? window.DB_RQ : 'popup'; // popup is also the fallback when PostHog is blocked
+  let rqFormTouched = false; // never move the question around under someone who has started the form
   let rqAnswer = '';
   const rqListeners = [];
   const setRqMode = m => {
@@ -187,12 +188,12 @@ window.EVENT_CONFIG = {
       const v = posthog.getFeatureFlag('revenue_question_mode');
       if (!RQ_MODES.includes(v)) return;                 // flag missing/blocked: keep the default
       try { localStorage.setItem('db_rq_mode', v); } catch (e) {}
-      if (window.DB_RQ_QA || v === rqMode || rqAnswer) return; // QA override wins; never switch under someone who already answered
+      if (window.DB_RQ_QA || v === rqMode || rqAnswer || rqFormTouched || window.__ebRegistered) return; // QA override wins; never switch under someone who already answered
       setRqMode(v);
     });
   } catch (e) {}
   // Wires one question box: tap = select (can be changed), aria-pressed shows the choice. Returns the box or null.
-  const wireRq = (box, onPick) => {
+  const wireRq = (box, onPick, msToAnswer) => {
     if (!box) return null;
     $$('[data-rq-val]', box).forEach(b => b.addEventListener('click', () => {
       const val = b.dataset.rqVal; if (!RQ_BRACKETS.includes(val)) return;
@@ -203,7 +204,7 @@ window.EVENT_CONFIG = {
       $$('[data-rq-val]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       box.classList.remove('rq-missing');
       const qualified = RQ_QUALIFIED.includes(val);
-      track('revenue_selected', { revenue_bracket: val, qualified, changed, placement: box.dataset.rqGroup, ms_since_load: Math.round(performance.now()), hero_variant: window.DB_HERO || null, $set: { revenue_bracket: val, qualified } });
+      track('revenue_selected', Object.assign({ revenue_bracket: val, qualified, changed, placement: box.dataset.rqGroup, ms_since_load: Math.round(performance.now()), hero_variant: window.DB_HERO || null, $set: { revenue_bracket: val, qualified } }, msToAnswer ? { ms_to_answer: msToAnswer() } : {}));
       onPick(val, qualified, first);
     }));
     return box;
@@ -304,7 +305,7 @@ window.EVENT_CONFIG = {
       if (started || !ev.isTrusted) return;
       const f = ev.target && ev.target.closest && ev.target.closest('input, textarea, select');
       if (!f || f.type === 'hidden' || f.name === 'company') return;
-      started = true;
+      started = true; rqFormTouched = true;
       track('reg_form_started', { ms_since_load: Math.round(performance.now()), trigger: ev.type, field: f.name || f.id || '' });
     };
     form.addEventListener('pointerdown', markStarted, true);
@@ -440,9 +441,57 @@ window.EVENT_CONFIG = {
       const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now(), mid: data.meta_event_id, rb: data.revenue_bracket || '' };
       saveReg(regInfo);
       window.__ebRegistered = true; // lets analytics.js tell a successful exit from an abandoned form
+      // 'popup' mode: the registration above is already complete (GHL, CAPI, pixel, PostHog). Now ask the one-tap
+      // question; answering or skipping continues to /vip. Closing the tab here loses nothing.
+      if (rqMode === 'popup' && !data.revenue_bracket && openRevenuePopup(data, regInfo)) return;
       if (window.fbq) await new Promise(r => setTimeout(r, 350)); // let the pixel request leave before redirecting
       location.href = 'vip#r=' + b64url(JSON.stringify(regInfo));
     });
+
+    function openRevenuePopup(data, regInfo) {
+      const modal = $('#rq-modal'); if (!modal) return false;
+      const box = $('.rq-popup', modal);
+      const shownAt = performance.now();
+      let leaving = false;
+      const goVip = (delay) => {
+        if (leaving) return; leaving = true;
+        $$('button', modal).forEach(b => { b.disabled = true; });
+        setTimeout(() => { location.href = 'vip#r=' + b64url(JSON.stringify(regInfo)); }, delay);
+      };
+      wireRq(box, (val, qualified) => {
+        if (leaving) return;
+        regInfo.rb = val; saveReg(regInfo);
+        try { sessionStorage.setItem('revenue_bracket', val); } catch (e) {}
+        if (qualified) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: val }, { eventID: 'q' + data.meta_event_id }); } catch (e) {} }
+        // Same separate-answer path as 'post' mode: GHL (event: revenue_selected) + server QualifiedRegistration
+        const body = JSON.stringify({ event: 'revenue_selected', email: data.email, first_name: data.first_name, last_name: data.last_name, phone: data.phone,
+          revenue_bracket: val, qualified, placement: 'popup', meta_event_id: data.meta_event_id, fbp: data.fbp, fbc: data.fbc, internal: data.internal, page: data.page });
+        try { fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch (e) {}
+        goVip(window.fbq ? 450 : 150); // brief pause so the pixel request and the tick can show; well under 1s
+      }, () => Math.round(performance.now() - shownAt));
+      const skip = $('[data-rq-popup-skip]', modal);
+      if (skip) skip.addEventListener('click', () => {
+        if (leaving) return;
+        try { localStorage.setItem('db_rq_vip_' + (regInfo.mid || regInfo.email), 'skipped'); } catch (e) {}
+        track('revenue_skipped', { placement: 'popup', ms_to_answer: Math.round(performance.now() - shownAt) });
+        goVip(window.fbq ? 250 : 50);
+      });
+      modal.hidden = false;
+      document.documentElement.classList.add('rq-modal-open');
+      // Esc does nothing; keep keyboard focus inside the dialog
+      modal.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.preventDefault(); return; }
+        if (e.key !== 'Tab') return;
+        const f = $$('button:not([disabled])', modal); if (!f.length) return;
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      });
+      try { document.activeElement && document.activeElement.blur(); } catch (e) {} // close the phone keyboard
+      setTimeout(() => { try { $('.rq-opt', modal).focus({ preventScroll: true }); } catch (e) {} }, 50);
+      track('revenue_popup_shown', { hero_variant: window.DB_HERO || null });
+      return true;
+    }
     // The page is ready: process a submit that was tapped before this script finished loading
     window.__ebReady = true;
     if (form.getAttribute('data-pending') === '1') { form.removeAttribute('data-pending'); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }
@@ -513,7 +562,8 @@ window.EVENT_CONFIG = {
     const doneKey = 'db_rq_vip_' + (reg.mid || reg.email);
     const isDone = () => { try { return !!localStorage.getItem(doneKey); } catch (e) { return false; } };
     const markDone = v => { try { localStorage.setItem(doneKey, v); } catch (e) {} };
-    const showVipRq = () => { rqVip.hidden = !(rqMode === 'post' && reg.email && !reg.rb && !isDone()); };
+    const popupAnswer = (() => { try { return sessionStorage.getItem('revenue_bracket') || ''; } catch (e) { return ''; } })();
+    const showVipRq = () => { rqVip.hidden = !(rqMode === 'post' && reg.email && !reg.rb && !popupAnswer && !isDone()); };
     showVipRq(); rqListeners.push(showVipRq);
     wireRq(rqVip, (val, qualified) => {
       markDone(val);

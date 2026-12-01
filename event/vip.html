@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <script>
-    // Revenue question mode (kill switch): 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
+    // Revenue question mode (kill switch): 'popup' = one-tap pop-up right after a successful registration (default),
+    // 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
     // Default below; the live value comes from the PostHog feature flag "revenue_question_mode" (event.js), cached here.
-    // QA override for this tab: ?rq=first|post|off
+    // QA override for this tab: ?rq=popup|first|post|off
     (function () {
-      var DEFAULT = 'first', ok = /^(first|post|off)$/, m = DEFAULT, q = '', qa = false;
+      var DEFAULT = 'popup', ok = /^(popup|first|post|off)$/, m = DEFAULT, q = '', qa = false;
       try { q = new URLSearchParams(location.search).get('rq') || ''; } catch (e) {}
       if (ok.test(q)) { m = q; qa = true; try { sessionStorage.setItem('db_rq_qa', q); } catch (e) {} }
       else { try { var s = sessionStorage.getItem('db_rq_qa'); if (ok.test(s || '')) { m = s; qa = true; } else { s = localStorage.getItem('db_rq_mode'); if (ok.test(s || '')) m = s; } } catch (e) {} }
