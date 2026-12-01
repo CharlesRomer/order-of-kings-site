@@ -625,3 +625,61 @@ html.rq-modal-open, html.rq-modal-open body { overflow: hidden; }
 @media (max-width: 640px) { .rq-popup .rq-opt { min-height: 46px; } .rq-modal-box { padding: 18px 16px 12px; } }
 @media (prefers-reduced-motion: reduce) { .rq-modal-box { animation: none; } }
 @media (max-width: 640px) { .rq-popup .rq-opts { grid-template-columns: 1fr; } }
+
+/* ── /confirmed: the 2 steps at the top (layout steps_top_v2) ── */
+.next-steps { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; max-width: 980px; margin: 0 auto 44px; text-align: left; align-items: start; }
+.nstep { padding: 24px 24px 22px; }
+.nstep-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.nstep-dot { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font: 700 21px/1 var(--font-title); box-shadow: 0 6px 18px rgba(37,99,235,0.35); }
+.nstep-label { display: block; font: 700 11px/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 6px; }
+.nstep .h4 { margin: 0; font-size: 20px; line-height: 1.25; }
+.nstep-body { color: var(--white-60); font-size: 15.5px; line-height: 1.55; }
+.nstep .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nstep .cal-help { margin-top: 10px !important; font-size: 12px !important; line-height: 1.45; }
+/* Step 1: lighter, compact */
+.nstep-cal { background: transparent; border-color: var(--border); }
+.nstep-cal .nstep-dot { width: 44px; height: 44px; flex-basis: 44px; font-size: 19px; box-shadow: none; }
+/* Step 2: the main action */
+.nstep-score { border-color: rgba(59,130,246,0.45); background: linear-gradient(180deg, rgba(37,99,235,0.10), rgba(37,99,235,0.02) 60%), var(--surface); box-shadow: 0 24px 60px -30px rgba(37,99,235,0.55); }
+.nstep-cta { margin-top: 16px; padding: 17px 24px; font-size: 16px; }
+.nstep-note { margin-top: 10px; text-align: center; font-size: 12.5px; color: var(--white-40); }
+/* Example result card (matches the Typeform end screen: 3 scores out of 25, no total) */
+.score-mock { margin-top: 16px; padding: 14px 16px 12px; border-radius: 12px; background: var(--deep); border: 1px solid var(--border); }
+.sm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font: 600 13.5px/1.2 var(--font-title); color: var(--white); }
+.sm-head em { font: 600 10.5px/1 var(--font-ui); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white-60); padding: 4px 8px; border-radius: var(--pill); background: rgba(255,255,255,0.07); }
+.sm-row { display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 10px; margin: 7px 0; font-size: 13.5px; color: var(--white-80); }
+.sm-row b { text-align: right; font: 700 14px/1 var(--font-title); color: var(--white); }
+.sm-row b small { font: 500 11px var(--font-body); color: var(--white-40); }
+.sm-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.sm-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--blue-light)); transform-origin: left; transform: scaleX(var(--v)); }
+.sm-low .sm-bar i { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.sm-low b, .sm-low > span { color: #fbbf24; }
+.sm-foot { margin-top: 8px; font-size: 12.5px; color: var(--white-60); }
+.sm-foot strong { color: #fbbf24; }
+/* Bars fill once when the step comes into view (no layout shift: transform only) */
+.nstep-score:not(.in-view) .sm-bar i { transform: scaleX(0); }
+.nstep-score.in-view .sm-bar i { transition: transform 0.9s cubic-bezier(.2,.7,.2,1); }
+.nstep-score.in-view .sm-row:nth-of-type(3) .sm-bar i { transition-delay: .12s; }
+.nstep-score.in-view .sm-row:nth-of-type(4) .sm-bar i { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) { .nstep-score .sm-bar i { transform: scaleX(var(--v)) !important; transition: none !important; } }
+.conf-note { padding: 36px 0; }
+.conf-note p { margin-top: 0 !important; }
+@media (max-width: 767px) {
+  .next-steps { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 32px; }
+  .nstep { padding: 18px 16px 16px; }
+  .nstep-head { gap: 12px; margin-bottom: 8px; }
+  .nstep .h4 { font-size: 18px; }
+  .nstep-body { font-size: 15px; }
+  .nstep-cal .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .nstep-cal .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .nstep-cal .actions .btn { width: 100%; min-width: 0; padding: 12px 8px; gap: 7px; font-size: 13px; letter-spacing: 0; white-space: nowrap; justify-content: center; }
+  .nstep-cal .actions .btn img, .nstep-cal .actions .btn svg { width: 16px; height: 16px; }
+  .is-vip .nstep-cal .actions .btn[data-gcal="vip"] { grid-column: 1 / -1; order: 3; }
+  .nstep-cal .actions [data-ics] { order: 2; }
+  .score-mock { padding: 12px 14px 10px; }
+  .sm-row { margin: 5px 0; }
+  [data-page="confirmed"] .hero { padding-top: 92px; }
+  [data-page="confirmed"] .hero-head { margin-bottom: 18px; }
+  [data-page="confirmed"] .hero .steps { margin-bottom: 14px; }
+}
+@media (max-width: 359px) { .nstep-cal .actions .btn { white-space: normal; line-height: 1.2; } }

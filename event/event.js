@@ -589,7 +589,20 @@ window.EVENT_CONFIG = {
     const isVip = new URLSearchParams(location.search).get('vip') === '1';
     try { sessionStorage.removeItem('eb_vip'); } catch (e) {} // clear the flag older versions of this page stored
     if (isVip) document.body.classList.add('is-vip');
-    track('confirmation_viewed', { vip: isVip });
+    const LAYOUT = 'steps_top_v2'; // the 2 steps at the top (Dec 1, 2026); before: steps below the day cards
+    track('confirmation_viewed', { vip: isVip, layout: LAYOUT });
+    // step_viewed: first time each step card is at least half on screen. Same observer starts the example-score bars.
+    if ('IntersectionObserver' in window) {
+      const seenStep = {};
+      const sio = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const n = e.target.dataset.step;
+        if (!seenStep[n]) { seenStep[n] = 1; track('step_viewed', { step: Number(n), layout: LAYOUT, ms_since_load: Math.round(performance.now()) }); }
+        e.target.classList.add('in-view');
+        sio.unobserve(e.target);
+      }), { threshold: 0.5 });
+      $$('[data-step]').forEach(el => sio.observe(el));
+    } else $$('[data-step]').forEach(el => el.classList.add('in-view'));
     if (isVip) {
       // One Purchase per buyer: ID = Whop receipt/payment ID from the redirect if present, else 'vip_' + email.
       // A localStorage flag stops reloads of /confirmed?vip=1 from counting the sale again (Meta + PostHog).
@@ -627,26 +640,20 @@ window.EVENT_CONFIG = {
     if (sc) {
       if (C.scorecardUrl) {
         // Pass who they are into the Typeform's hidden fields so answers line up with their registration
-        let phId = ''; try { phId = (window.posthog && posthog.get_distinct_id && posthog.get_distinct_id()) || ''; } catch (e) {}
-        const hidden = new URLSearchParams();
-        if (reg.email) hidden.set('email', reg.email);
-        if (reg.first_name) hidden.set('first_name', reg.first_name);
-        if (phId) hidden.set('ph_id', phId);
-        sc.href = C.scorecardUrl + (hidden.toString() ? '#' + hidden.toString() : '');
-        sc.addEventListener('click', () => track('scorecard_clicked'));
+        // Built again at click time: on page load PostHog is usually still loading, so its ID (ph_id) was often missing.
+        const buildSc = () => {
+          let phId = ''; try { phId = (window.posthog && posthog.__loaded && posthog.get_distinct_id && posthog.get_distinct_id()) || ''; } catch (e) {}
+          const hidden = new URLSearchParams();
+          if (reg.email) hidden.set('email', reg.email);
+          if (reg.first_name) hidden.set('first_name', reg.first_name);
+          if (phId) hidden.set('ph_id', phId);
+          sc.href = C.scorecardUrl + (hidden.toString() ? '#' + hidden.toString() : '');
+        };
+        buildSc();
+        sc.addEventListener('click', () => { buildSc(); track('scorecard_clicked', { layout: LAYOUT }); });
       }
       else { const n = Object.assign(document.createElement('p'), { textContent: 'Your scorecard link is on its way to your inbox.' }); n.style.cssText = 'font-size:14px;color:var(--white-60);margin-top:12px'; sc.replaceWith(n); }
     }
-
-    // Share with wife
-    const share = $('[data-share-wife]');
-    if (share) share.addEventListener('click', async () => {
-      const text = `I signed us up for Designed Backwards, a free 2-day live workshop with Dan Romer. Day 2 is ${fills['day2-date']} at ${fills['session-time']}. I'd love for you to be there with me.`;
-      const url = location.origin + '/';
-      track('share_wife_clicked');
-      if (navigator.share) { try { await navigator.share({ title: 'Designed Backwards', text, url }); } catch (e) {} }
-      else { location.href = `sms:&body=${encodeURIComponent(text + ' ' + url)}`; }
-    });
 
     if (C.showApplySection) $('[data-apply-section]')?.removeAttribute('hidden');
     $$('[data-apply-link]').forEach(a => { a.href = C.applyUrl; a.addEventListener('click', () => track('apply_clicked_from_event')); });
