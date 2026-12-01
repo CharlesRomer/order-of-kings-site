@@ -166,6 +166,50 @@ window.EVENT_CONFIG = {
   const mCta = $('#mCta'), regEl = $('#register');
   if (mCta && regEl) new IntersectionObserver(es => { const e = es[0]; mCta.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0); }).observe(regEl);
 
+  // ── Revenue question (one tap) ──
+  // Mode: 'first' (on the registration form), 'post' (optional, top of /vip), 'off'. Set before paint in the page <head>
+  // (default + cached value + ?rq= QA override); the live value is the PostHog feature flag "revenue_question_mode".
+  const RQ_MODES = ['first', 'post', 'off'];
+  const RQ_BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_plus'];
+  const RQ_QUALIFIED = ['100k_250k', '250k_1m', '1m_plus']; // $100K+
+  let rqMode = RQ_MODES.includes(window.DB_RQ) ? window.DB_RQ : 'first';
+  let rqAnswer = '';
+  const rqListeners = [];
+  const setRqMode = m => {
+    rqMode = m;
+    document.documentElement.setAttribute('data-rq', m);
+    try { window.posthog && posthog.register({ rq_mode: m }); } catch (e) {}
+    rqListeners.forEach(fn => { try { fn(m); } catch (e) {} });
+  };
+  setRqMode(rqMode);
+  try {
+    window.posthog && posthog.onFeatureFlags && posthog.onFeatureFlags(() => {
+      const v = posthog.getFeatureFlag('revenue_question_mode');
+      if (!RQ_MODES.includes(v)) return;                 // flag missing/blocked: keep the default
+      try { localStorage.setItem('db_rq_mode', v); } catch (e) {}
+      if (window.DB_RQ_QA || v === rqMode || rqAnswer) return; // QA override wins; never switch under someone who already answered
+      setRqMode(v);
+    });
+  } catch (e) {}
+  // Wires one question box: tap = select (can be changed), aria-pressed shows the choice. Returns the box or null.
+  const wireRq = (box, onPick) => {
+    if (!box) return null;
+    $$('[data-rq-val]', box).forEach(b => b.addEventListener('click', () => {
+      const val = b.dataset.rqVal; if (!RQ_BRACKETS.includes(val)) return;
+      const changed = !!rqAnswer && rqAnswer !== val;
+      const first = !rqAnswer;
+      if (rqAnswer === val) return;
+      rqAnswer = val;
+      $$('[data-rq-val]', box).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      box.classList.remove('rq-missing');
+      const qualified = RQ_QUALIFIED.includes(val);
+      track('revenue_selected', { revenue_bracket: val, qualified, changed, placement: box.dataset.rqGroup, ms_since_load: Math.round(performance.now()), hero_variant: window.DB_HERO || null, $set: { revenue_bracket: val, qualified } });
+      onPick(val, qualified, first);
+    }));
+    return box;
+  };
+  const rqFlash = box => { box.classList.remove('rq-flash'); void box.offsetWidth; box.classList.add('rq-flash'); };
+
   // ── "Save my seat" buttons scroll to the form and focus it ──
   $$('[data-to-form]').forEach(a => a.addEventListener('click', e => {
     const box = $('#register');
@@ -173,6 +217,12 @@ window.EVENT_CONFIG = {
     e.preventDefault();
     track('cta_clicked', { location: a.dataset.toForm });
     if (a.dataset.toForm === 'hero') track('hero_cta_clicked');
+    const rqBoxEl = $('#rq');
+    if (rqMode === 'first' && !rqAnswer && rqBoxEl) { // answer the question first
+      rqBoxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      rqFlash(rqBoxEl);
+      return;
+    }
     const nameInput = $('input[name="full_name"]', box);
     // Focus immediately inside the tap: iPhone Safari and the Facebook/Instagram in-app browsers only open the
     // keyboard when focus happens in the same user gesture. Then bring the whole form card into view.
@@ -184,6 +234,25 @@ window.EVENT_CONFIG = {
   const form = $('#register-form');
   if (form) {
     let started = false;
+
+    // Revenue question on the form: the answer goes into hidden inputs; on the first tap the rest of the form opens
+    // (mobile) and Full name gets focus inside the same tap so the phone keyboard opens.
+    const card = $('#register');
+    const rqBox = wireRq($('#rq'), (val, qualified, first) => {
+      form.elements.revenue_bracket.value = val;
+      form.elements.qualified.value = qualified ? 'true' : 'false';
+      const wasPending = card && card.classList.contains('rq-pending');
+      if (card) card.classList.remove('rq-pending');
+      const e = $('.form-error', form); if (e && /Pick one option/.test(e.textContent)) e.textContent = '';
+      const nameEl = $('input[name="full_name"]', form);
+      if (first && nameEl && !nameEl.value) {
+        try { nameEl.focus({ preventScroll: true }); } catch (err) { nameEl.focus(); }
+        if (wasPending || innerWidth <= 960) setTimeout(() => nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
+      }
+    });
+    // If the mode is switched away from 'first' (kill switch), open the form normally
+    rqListeners.push(m => { if (m !== 'first' && card) card.classList.remove('rq-pending'); });
+    if (rqMode !== 'first' && card) card.classList.remove('rq-pending');
 
     // Phone: country picker built into the field. Country guessed from the visitor's IP (our own
     // Netlify function), falling back to their device time zone, then the US.
@@ -286,6 +355,19 @@ window.EVENT_CONFIG = {
       data.sms_consent = smsYes ? 'true' : 'false';
       data.sms_consent_at = smsYes ? new Date().toISOString() : '';
       data.sms_consent_text = smsYes ? (smsBox.closest('label').innerText || '').replace(/\s+/g, ' ').trim() : '';
+      // Revenue question (mode 'first'): required, but every bracket can register
+      data.rq_mode = rqMode;
+      if (rqMode === 'first' && rqBox && !RQ_BRACKETS.includes(data.revenue_bracket)) {
+        formError('revenue_bracket', 'missing');
+        err.textContent = 'Pick one option above so we can save your seat.';
+        rqBox.classList.add('rq-missing');
+        if (card) card.classList.remove('rq-pending');
+        rqBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!RQ_BRACKETS.includes(data.revenue_bracket)) data.revenue_bracket = '';
+      data.qualified = data.revenue_bracket ? (RQ_QUALIFIED.includes(data.revenue_bracket) ? 'true' : 'false') : '';
+      const isQualified = data.qualified === 'true';
       if (!data.full_name) formError('full_name', 'missing');
       if (!/^\S+@\S+\.\S+$/.test(data.email)) formError('email', data.email ? 'invalid' : 'missing');
       if (!data.full_name || !/^\S+@\S+\.\S+$/.test(data.email)) {
@@ -342,6 +424,7 @@ window.EVENT_CONFIG = {
           email: data.email, name: data.full_name, first_name: data.first_name, last_name: data.last_name,
           phone: data.phone, phone_country: data.phone_country || '', sms_consent: data.sms_consent === 'true',
           timezone: data.timezone, db_registered: true, db_registered_at: data.registered_at, hero_variant: data.hero_variant,
+          ...(data.revenue_bracket ? { revenue_bracket: data.revenue_bracket, qualified: isQualified } : {}),
         }, {
           db_first_utm_source: data.utm_source || '', db_first_utm_medium: data.utm_medium || '', db_first_utm_campaign: data.utm_campaign || '',
           db_first_utm_content: data.utm_content || '', db_first_page: data.page,
@@ -349,10 +432,12 @@ window.EVENT_CONFIG = {
       } catch (e) {}
       // If GHL didn't take it (after the function's retries), the lead is still in Netlify Forms. Flag it so it can be re-sent.
       if (!sentToGhl) track('ghl_forward_failed', { email: data.email });
-      track('event_registered', { sms_consent: data.sms_consent === 'true', ghl: sentToGhl, utm_source: data.utm_source || null, utm_campaign: data.utm_campaign || null });
-      try { window.fbq && fbq('track', 'CompleteRegistration', { content_name: 'designed_backwards' }, { eventID: data.meta_event_id }); } catch (e) {}
+      track('event_registered', { sms_consent: data.sms_consent === 'true', ghl: sentToGhl, utm_source: data.utm_source || null, utm_campaign: data.utm_campaign || null, revenue_bracket: data.revenue_bracket || null, qualified: data.revenue_bracket ? isQualified : null, rq_mode: rqMode });
+      try { window.fbq && fbq('track', 'CompleteRegistration', Object.assign({ content_name: 'designed_backwards' }, data.revenue_bracket ? { revenue_bracket: data.revenue_bracket } : {}), { eventID: data.meta_event_id }); } catch (e) {}
+      // $100K+ owners: a second, deduplicated signal Meta can optimise for (server copy is sent by the register function)
+      if (isQualified) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: data.revenue_bracket }, { eventID: 'q' + data.meta_event_id }); } catch (e) {} }
 
-      const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now() };
+      const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now(), mid: data.meta_event_id, rb: data.revenue_bracket || '' };
       saveReg(regInfo);
       window.__ebRegistered = true; // lets analytics.js tell a successful exit from an abandoned form
       if (window.fbq) await new Promise(r => setTimeout(r, 350)); // let the pixel request leave before redirecting
@@ -375,7 +460,7 @@ window.EVENT_CONFIG = {
     if (!r.email) { try { const l = JSON.parse(localStorage.getItem('eb_reg') || '{}'); if (l.at && Date.now() - l.at < 3 * 864e5) r = l; } catch (e) {} }
     const qs = new URLSearchParams(location.search); // legacy links (?name=&email=)
     if (!r.email && qs.get('email')) r = { first_name: qs.get('name') || '', email: qs.get('email') };
-    r = { first_name: r.first_name || '', last_name: r.last_name || '', email: (r.email || '').trim().toLowerCase(), phone: r.phone || '', at: r.at || Date.now() };
+    r = { first_name: r.first_name || '', last_name: r.last_name || '', email: (r.email || '').trim().toLowerCase(), phone: r.phone || '', at: r.at || Date.now(), mid: r.mid || '', rb: r.rb || '' };
     if (r.email) saveReg(r);
     // Clean the address bar: drop the #fragment and any legacy personal query params
     if (m || qs.has('email') || qs.has('name')) {
@@ -421,6 +506,30 @@ window.EVENT_CONFIG = {
     });
   });
   $$('[data-vip-decline]').forEach(a => a.addEventListener('click', () => track('vip_declined')));
+
+  // Revenue question, 'post' mode: optional, at the top of /vip, only for people who weren't asked on the form.
+  const rqVip = $('#rq-vip');
+  if (rqVip) {
+    const doneKey = 'db_rq_vip_' + (reg.mid || reg.email);
+    const isDone = () => { try { return !!localStorage.getItem(doneKey); } catch (e) { return false; } };
+    const markDone = v => { try { localStorage.setItem(doneKey, v); } catch (e) {} };
+    const showVipRq = () => { rqVip.hidden = !(rqMode === 'post' && reg.email && !reg.rb && !isDone()); };
+    showVipRq(); rqListeners.push(showVipRq);
+    wireRq(rqVip, (val, qualified) => {
+      markDone(val);
+      reg.rb = val; saveReg(reg);
+      let internal = false; try { internal = localStorage.getItem('ook_internal') === '1'; } catch (e) {}
+      const ck = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
+      const body = JSON.stringify({ event: 'revenue_selected', email: reg.email, first_name: reg.first_name, last_name: reg.last_name, phone: reg.phone,
+        revenue_bracket: val, qualified, placement: 'vip', meta_event_id: reg.mid, fbp: ck('_fbp'), fbc: ck('_fbc'), internal, page: location.origin + location.pathname });
+      fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+      if (qualified && reg.mid) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: val }, { eventID: 'q' + reg.mid }); } catch (e) {} }
+      $('.rq-opts', rqVip).hidden = true; $('.rq-note', rqVip).hidden = true; $('.rq-title', rqVip).hidden = true; $('.rq-thanks', rqVip).hidden = false;
+      setTimeout(() => { rqVip.hidden = true; }, 1600);
+    });
+    const skip = $('[data-rq-skip]', rqVip);
+    if (skip) skip.addEventListener('click', () => { markDone('skipped'); track('revenue_skipped', { placement: 'vip' }); rqVip.hidden = true; });
+  }
   if (document.body.dataset.page === 'vip') track('vip_offer_viewed');
 
   // ── Confirmation page ──
