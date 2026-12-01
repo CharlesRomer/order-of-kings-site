@@ -17,6 +17,19 @@
       window.DB_HERO = v;
     })();
   </script>
+  <script>
+    // Revenue question mode (kill switch): 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
+    // Default below; the live value comes from the PostHog feature flag "revenue_question_mode" (event.js), cached here.
+    // QA override for this tab: ?rq=first|post|off
+    (function () {
+      var DEFAULT = 'first', ok = /^(first|post|off)$/, m = DEFAULT, q = '', qa = false;
+      try { q = new URLSearchParams(location.search).get('rq') || ''; } catch (e) {}
+      if (ok.test(q)) { m = q; qa = true; try { sessionStorage.setItem('db_rq_qa', q); } catch (e) {} }
+      else { try { var s = sessionStorage.getItem('db_rq_qa'); if (ok.test(s || '')) { m = s; qa = true; } else { s = localStorage.getItem('db_rq_mode'); if (ok.test(s || '')) m = s; } } catch (e) {} }
+      document.documentElement.setAttribute('data-rq', m);
+      window.DB_RQ = m; window.DB_RQ_QA = qa;
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="img/logo.png" />
@@ -44,7 +57,7 @@
         ['properties', '$set', '$set_once'].forEach(function (k) { var o = ev && ev[k]; if (o) for (var p in o) o[p] = clean(o[p]); });
         return ev;
       }});
-    posthog.register({ hero_variant: window.DB_HERO });
+    posthog.register({ hero_variant: window.DB_HERO, hero_copy: window.DB_HERO === 'variant' ? 'variant_v2' : 'control_v1' }); // variant headline changed Dec 1 2026 (v1: "Free 2-day live workshop for Christian business owners")
     posthog.people && posthog.people.set_once && posthog.people.set_once({ db_first_hero_variant: window.DB_HERO });
     // Exclude your own visits: open any event page once with ?internal=1 in each browser/device (?internal=0 to undo)
     (function(){ var q = new URLSearchParams(location.search).get('internal'); if (q === '1') { posthog.opt_out_capturing(); try { localStorage.setItem('ook_internal', '1'); } catch (e) {} } else if (q === '0') { posthog.opt_in_capturing(); try { localStorage.removeItem('ook_internal'); } catch (e) {} } })();
@@ -86,7 +99,8 @@
           <p class="lead">If faith and work feel like two different lives, and some part of you wonders if you're letting God down, you're not the only one. Two live sessions with Dan Romer to find the operating system underneath it, and put it in place.</p>
         </div>
         <div class="hv-variant">
-          <h1 class="h1 hero-h1 hero-h1-v">Free 2-day live workshop for <span class="kw">Christian business owners</span></h1>
+          <span class="label">Free 2-day live workshop for Christian business owners</span>
+          <h1 class="h1 hero-h1 hero-h1-v">Build a business that <span class="kw">runs without you</span>, and get your <span class="kw">family and faith</span> back in order.</h1>
           <p class="lead">Put your business, family and faith back in the right order, without giving any of it up. Live with Dan Romer · <span data-fill="dates-short">Dec 8 &amp; 9</span>, <span data-fill="pt-time-short">10 AM PT</span></p>
           <a href="#register" class="btn btn-primary btn-block hero-cta" data-to-form="hero">Save my free seat →</a>
         </div>
@@ -107,7 +121,18 @@
         </div>
 
         <div class="form-col">
-          <div class="card form-card" id="register">
+          <div class="card form-card rq-pending" id="register">
+            <div class="rq rq-form" id="rq" data-rq-group="form" role="group" aria-labelledby="rq-title">
+              <p class="rq-title" id="rq-title">First, what's your business revenue? <span>(last 12 months, USD)</span></p>
+              <div class="rq-opts">
+                <button type="button" class="rq-opt" data-rq-val="under_100k" aria-pressed="false">Under $100K</button>
+                <button type="button" class="rq-opt" data-rq-val="100k_250k" aria-pressed="false">$100K&ndash;$250K</button>
+                <button type="button" class="rq-opt" data-rq-val="250k_1m" aria-pressed="false">$250K&ndash;$1M</button>
+                <button type="button" class="rq-opt" data-rq-val="1m_plus" aria-pressed="false">$1M+</button>
+                <button type="button" class="rq-opt rq-wide" data-rq-val="not_owner" aria-pressed="false">Not a business owner yet</button>
+              </div>
+              <p class="rq-note">So Dan can tailor the workshop to you. Never shared.</p>
+            </div>
             <h2 class="h3">Save your free seat</h2>
             <p class="sub">Two live sessions, about 90 minutes each. Bring your wife on Day 2.</p>
             <form id="register-form" name="registration" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
@@ -120,7 +145,7 @@
                 <input id="f-sms" type="checkbox" name="sms_consent" value="true" />
                 <span><strong class="sms-benefit">Text me the live link so I don't miss it.</strong> <small class="sms-legal">Yes, text me about Designed Backwards. I agree to receive event reminders and updates by text from Order of Kings (Goshen Tribe) at the number above. Message frequency varies. Consent is not required to register. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. <a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.goshenites.com/sms-terms" target="_blank" rel="noopener">SMS Terms</a></small></span>
               </label>
-              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="phone_raw" /><input type="hidden" name="hero_variant" /><input type="hidden" name="ph_loaded" /><input type="hidden" name="pixel_loaded" /><input type="hidden" name="in_app" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" />
+              <input type="hidden" name="utm_source" /><input type="hidden" name="utm_medium" /><input type="hidden" name="utm_campaign" /><input type="hidden" name="utm_content" /><input type="hidden" name="utm_term" /><input type="hidden" name="fbclid" /><input type="hidden" name="page" /><input type="hidden" name="registered_at" /><input type="hidden" name="ph_id" /><input type="hidden" name="timezone" /><input type="hidden" name="first_name" /><input type="hidden" name="last_name" /><input type="hidden" name="phone_country" /><input type="hidden" name="phone_raw" /><input type="hidden" name="hero_variant" /><input type="hidden" name="ph_loaded" /><input type="hidden" name="pixel_loaded" /><input type="hidden" name="in_app" /><input type="hidden" name="sms_consent_at" /><input type="hidden" name="sms_consent_text" /><input type="hidden" name="revenue_bracket" /><input type="hidden" name="qualified" /><input type="hidden" name="rq_mode" />
               <button type="submit" class="btn btn-primary btn-block">Save my seat →</button>
               <div class="form-error" role="alert"></div>
               <p class="consent">Free. Join link sent by email.</p>

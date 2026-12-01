@@ -137,7 +137,7 @@
       const filled = fields.filter(f => (form.elements[f] && (form.elements[f].value || '').trim()));
       return {
         form_started: !!firstFocusAt, fields_filled: filled, fields_filled_count: filled.length, last_field: lastField,
-        sms_checked: !!(sms && sms.checked), submit_attempts: S.submitAttempts, errors_seen: S.errorsSeen,
+        sms_checked: !!(sms && sms.checked), revenue_bracket: (form.elements.revenue_bracket && form.elements.revenue_bracket.value) || null, submit_attempts: S.submitAttempts, errors_seen: S.errorsSeen,
         ms_since_first_focus: firstFocusAt ? Math.round(performance.now() - firstFocusAt) : null,
         field_time_ms: Object.fromEntries(Object.entries(st).map(([k, v]) => [k, Math.round(v.ms + (v.focusAt ? performance.now() - v.focusAt : 0))])),
         autofilled_fields: Object.keys(st).filter(k => st[k].autofilled),

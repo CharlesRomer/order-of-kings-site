@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // Revenue question mode (kill switch): 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
+    // Default below; the live value comes from the PostHog feature flag "revenue_question_mode" (event.js), cached here.
+    // QA override for this tab: ?rq=first|post|off
+    (function () {
+      var DEFAULT = 'first', ok = /^(first|post|off)$/, m = DEFAULT, q = '', qa = false;
+      try { q = new URLSearchParams(location.search).get('rq') || ''; } catch (e) {}
+      if (ok.test(q)) { m = q; qa = true; try { sessionStorage.setItem('db_rq_qa', q); } catch (e) {} }
+      else { try { var s = sessionStorage.getItem('db_rq_qa'); if (ok.test(s || '')) { m = s; qa = true; } else { s = localStorage.getItem('db_rq_mode'); if (ok.test(s || '')) m = s; } } catch (e) {} }
+      document.documentElement.setAttribute('data-rq', m);
+      window.DB_RQ = m; window.DB_RQ_QA = qa;
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="img/logo.png" />
@@ -50,6 +63,18 @@
 
   <header class="hero">
     <div class="container">
+      <div class="card rq rq-vip" id="rq-vip" data-rq-group="vip" role="group" aria-labelledby="rq-vip-title" hidden>
+        <p class="rq-title" id="rq-vip-title">One quick question: what's your business revenue? <span>(last 12 months, USD)</span></p>
+        <div class="rq-opts">
+                <button type="button" class="rq-opt" data-rq-val="under_100k" aria-pressed="false">Under $100K</button>
+                <button type="button" class="rq-opt" data-rq-val="100k_250k" aria-pressed="false">$100K&ndash;$250K</button>
+                <button type="button" class="rq-opt" data-rq-val="250k_1m" aria-pressed="false">$250K&ndash;$1M</button>
+                <button type="button" class="rq-opt" data-rq-val="1m_plus" aria-pressed="false">$1M+</button>
+                <button type="button" class="rq-opt rq-wide" data-rq-val="not_owner" aria-pressed="false">Not a business owner yet</button>
+        </div>
+        <p class="rq-note">So Dan can tailor the workshop to you. Never shared. <button type="button" class="rq-skip" data-rq-skip>Skip</button></p>
+        <p class="rq-thanks" hidden>Thanks, got it.</p>
+      </div>
       <div class="hero-head">
         <h1 class="h1">Almost done&hellip; what <span class="accent">level of access</span> do you want?</h1>
         <p class="lead">We're confirming your general admission registration now. An hour before each session goes live, Dan is opening a smaller room. Bring your business, your marriage and your walk with God, and get real time with him on it.</p>
