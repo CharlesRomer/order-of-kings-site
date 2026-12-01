@@ -690,3 +690,10 @@ html.rq-modal-open, html.rq-modal-open body { overflow: hidden; }
   .rq-skip-popup { margin-top: 4px; padding: 8px 14px; }
 }
 @media (max-height: 600px) { .rq-modal { padding: 8px; } .rq-modal-box { padding: 14px 14px 8px; } }
+/* Score preview: illustrative, not a real result */
+.score-mock { border-style: dashed; border-color: rgba(255,255,255,0.14); background: rgba(12,12,16,0.6); }
+.score-mock .sm-bar i { opacity: 0.55; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px), linear-gradient(90deg, var(--blue), var(--blue-light)); }
+.score-mock .sm-low .sm-bar i { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px), linear-gradient(90deg, #d97706, #fbbf24); }
+.score-mock .sm-row b { color: var(--white-60); }
+.score-mock .sm-low b, .score-mock .sm-low > span { color: rgba(251,191,36,0.8); }
+.score-mock .sm-foot { color: var(--white-40); font-style: italic; }
