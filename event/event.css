@@ -680,3 +680,13 @@ html.rq-modal-open, html.rq-modal-open body { overflow: hidden; }
 .cm-vip .cm-day { color: #fbbf24; }
 @media (max-width: 767px) { [data-page="confirmed"] .hero .steps { display: none; } }
 .is-vip .nstep-alt .vip-only-inline { display: flex !important; justify-content: center; margin-top: 8px; }
+/* Rev 3: six options in the pop-up still fit an iPhone SE without scrolling */
+@media (max-width: 640px) {
+  .rq-popup .rq-opts { gap: 6px; }
+  .rq-popup .rq-opt { min-height: 44px; }
+  .rq-popup .rq-saved { margin-bottom: 6px; }
+  .rq-popup .rq-title { margin-bottom: 8px; }
+  .rq-popup .rq-note { margin-top: 8px; }
+  .rq-skip-popup { margin-top: 4px; padding: 8px 14px; }
+}
+@media (max-height: 600px) { .rq-modal { padding: 8px; } .rq-modal-box { padding: 14px 14px 8px; } }

@@ -170,8 +170,8 @@ window.EVENT_CONFIG = {
   // Mode: 'popup' (default: pop-up after a successful registration), 'first' (on the registration form), 'post' (optional, top of /vip), 'off'. Set before paint in the page <head>
   // (default + cached value + ?rq= QA override); the live value is the PostHog feature flag "revenue_question_mode".
   const RQ_MODES = ['popup', 'first', 'post', 'off'];
-  const RQ_BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_plus'];
-  const RQ_QUALIFIED = ['100k_250k', '250k_1m', '1m_plus']; // $100K+
+  const RQ_BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_5m', '5m_plus', '1m_plus']; // 1m_plus: retired option (rev 3), kept valid for pages still open
+  const RQ_QUALIFIED = ['100k_250k', '250k_1m', '1m_5m', '5m_plus', '1m_plus']; // $100K+
   let rqMode = RQ_MODES.includes(window.DB_RQ) ? window.DB_RQ : 'popup'; // popup is also the fallback when PostHog is blocked
   let rqFormTouched = false; // never move the question around under someone who has started the form
   let rqAnswer = '';
