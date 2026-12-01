@@ -26,10 +26,10 @@ exports.handler = async function (event) {
   if (!isEvent && (!d.email || !d.first_name)) return { statusCode: 400, body: 'Missing fields' };
 
   // Revenue question (one tap). Codes are fixed; "qualified" ($100K+) is recomputed here, never trusted from the browser.
-  const BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_plus'];
+  const BRACKETS = ['not_owner', 'under_100k', '100k_250k', '250k_1m', '1m_5m', '5m_plus', '1m_plus']; // 1m_plus retired Dec 1 (still accepted from old open pages)
   const rb = BRACKETS.includes(d.revenue_bracket) ? d.revenue_bracket : '';
-  const qualified = ['100k_250k', '250k_1m', '1m_plus'].includes(rb);
-  const highValue = rb === '250k_1m' || rb === '1m_plus';
+  const qualified = ['100k_250k', '250k_1m', '1m_5m', '5m_plus', '1m_plus'].includes(rb);
+  const highValue = ['250k_1m', '1m_5m', '5m_plus', '1m_plus'].includes(rb);
   const revTags = rb ? ['db_rev_' + rb].concat(qualified ? ['db_qualified'] : [], highValue ? ['db_high_value'] : []) : [];
   if (d.event === 'revenue_selected' && !rb) return { statusCode: 400, body: 'Unknown revenue bracket' };
 
