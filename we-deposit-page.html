@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order of Kings — Hold Your Spot</title>
+  <meta name="description" content="Hold your spot in the Order of Kings before your scheduled call." />
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #060608; }
+  </style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap">
+<style>
+#ookd{--black:#060608;--surface:#111116;--surface-2:#16161c;--border:rgba(255,255,255,.08);--blue:#2563eb;--blue-l:#3b82f6;--blue-dim:rgba(37,99,235,.12);--white:#f8f8fa;--w60:rgba(248,248,250,.6);--w40:rgba(248,248,250,.4);--gold:#d4b483;--amber:#fbbf24;--ft:'Inter Tight',Arial,sans-serif;--fu:'Syne',sans-serif;--fb:'DM Sans',sans-serif}
+#ookd,#ookd *{margin:0;padding:0;box-sizing:border-box}
+#ookd{background:var(--black);color:var(--white);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased}
+#ookd .wrap{max-width:760px;margin:0 auto;padding:0 22px}
+#ookd .label{display:inline-block;font:700 12px var(--fu);letter-spacing:.16em;text-transform:uppercase;color:var(--blue-l);margin-bottom:12px}
+#ookd .h1,#ookd .h2,#ookd .h3{font-family:var(--ft);letter-spacing:-.02em}
+#ookd .h1{font-size:clamp(32px,5vw,50px);line-height:1.08;font-weight:700}
+#ookd .h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;font-weight:700;margin-bottom:14px}
+#ookd .h3{font-size:19px;font-weight:600;margin-bottom:4px}
+#ookd .lead{color:var(--w60);font-size:18px}
+#ookd .sec{padding:64px 0;border-top:1px solid rgba(255,255,255,.05)}
+#ookd .hero{border-top:0!important;padding:44px 0 56px;border:0;background:radial-gradient(ellipse at 50% -10%,rgba(37,99,235,.28),transparent 60%)}
+#ookd .booked{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:28px}
+#ookd .check{flex:none;width:34px;height:34px;border-radius:50%;background:#16a34a;display:grid;place-items:center}
+#ookd .booked .bb{display:block;font-weight:600}#ookd .booked span{color:var(--w60);font-size:15px}
+#ookd .steps{display:flex;gap:8px;margin:0 0 26px;font:700 12px var(--fu);letter-spacing:.08em;text-transform:uppercase}
+#ookd .steps div{flex:1;padding:9px 10px;border-radius:999px;text-align:center;background:var(--surface);color:var(--w40);border:1px solid var(--border)}
+#ookd .steps .done{color:#4ade80}#ookd .steps .now{background:var(--blue);color:#fff;border-color:var(--blue)}
+#ookd .hero p.lead{margin:18px 0 28px}
+#ookd .btn{display:block;width:100%;max-width:420px;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font:700 18px var(--ft);padding:18px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(37,99,235,.35)}
+#ookd .under{color:var(--w40);font-size:14px;margin-top:12px}
+#ookd .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+#ookd .grid3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px}
+#ookd .stack{margin-top:20px;display:grid;gap:10px}
+#ookd .stack .li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+#ookd .stack .li svg{flex:none;margin-top:3px}
+#ookd .q{border-bottom:1px solid var(--border);padding:16px 0}
+#ookd .qs{cursor:pointer;font:600 17px var(--ft);list-style:none}
+#ookd .q p{color:var(--w60);margin-top:8px;font-size:16px}
+#ookd .final{text-align:center}#ookd .final .btn{margin:24px auto 0}
+#ookd .quote{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--white);font-style:italic;margin-top:22px}
+#ookd .foot{color:var(--w40);font-size:13px;padding:36px 0 60px;text-align:center}
+@media(max-width:680px){#ookd .grid3{grid-template-columns:1fr}#ookd .sec{padding:48px 0}}
+#ookd a.btn{color:#fff}
+#ookd .bt{font-weight:600;display:block}
+#ookd .booked .bb{color:var(--white);font-size:17px}
+#ookd .qs{cursor:default}
+#ookd .hero p.lead{margin:18px 0 20px}
+#ookd .pts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+#ookd .pts div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(74,222,128,.35);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600;color:var(--white)}
+#ookd .pts svg{flex:none}
+</style>
+<div id="ookd">
+<div class="hero"><div class="wrap">
+<div class="booked">
+<div class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div>
+<div><span class="bb bt">Your Order of Kings call is booked</span><span>with the Order of Kings team · 30 minutes · Zoom</span></div>
+</div>
+<span class="label">Before your call</span>
+<div class="h1">We're only taking <span style="color:var(--blue-l)">20 members</span> into the Order of Kings.</div>
+<p class="lead">Spots can fill before your call comes up. If you want to be sure one is still there when we talk, leave a $500 deposit and we'll hold a spot for you.</p>
+<div class="pts"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Optional</span></div><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Comes off your tuition if you join</span></div><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Fully refunded if you don't</span></div></div>
+<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P">Hold my spot for $500 →</a>
+</div></div>
+<div class="sec"><div class="wrap">
+<span class="label">How the deposit works</span>
+<div class="h2">Three things to know</div>
+<div class="grid3">
+<div class="card"><div class="h3">It holds your spot</div><p>One of the 20 spots is set aside for you until your call.</p></div>
+<div class="card"><div class="h3">It counts toward tuition</div><p>If you join, the $500 comes off your tuition.</p></div>
+<div class="card"><div class="h3">It's refundable</div><p>If you decide not to join, you get it back.</p></div>
+</div>
+</div></div>
+<div class="sec"><div class="wrap">
+<span class="label">What happens on your call</span>
+<div class="h2">30 minutes. A straight answer.</div>
+<p class="lead">We look at where your faith, your family and your business are out of order, and whether the Order of Kings is the right fit for you.</p>
+<p class="lead" style="margin-top:14px">If it is, you'll know exactly what your next year looks like. If it isn't, any deposit you left comes back to you.</p>
+<p class="quote">"Your life's not too full. It's built in the wrong order." Dan Romer</p>
+</div></div>
+<div class="sec"><div class="wrap">
+<span class="label">Your checklist</span>
+<div class="h2">Before your call</div>
+<div class="stack">
+<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><div><span class="bt">Put the call on your calendar</span><p>Your time and Zoom link are in your confirmation email.</p></div></div>
+<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><div><span class="bt">Have your scorecard handy</span><p>The faith, family and finance scores you took on the workshop. We already have your application.</p></div></div>
+<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><div><span class="bt">Bring your wife</span><p>Same as Day 2. She's lived this season with you, so have her on the call.</p></div></div>
+<div class="li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><div><span class="bt">Optional: hold your spot</span><p>Leave the $500 deposit with the button above. You'll get a receipt by email.</p></div></div>
+</div>
+</div></div>
+<div class="sec"><div class="wrap">
+<span class="label">Questions</span>
+<div class="q"><div class="qs">Do I have to leave a deposit?</div><p>No. Your call happens either way. The deposit just makes sure a spot is still open for you when we talk.</p></div>
+<div class="q"><div class="qs">What if the spots fill before my call?</div><p>We'll still have the call, but we can't promise you a spot unless you've left a deposit.</p></div>
+<div class="q"><div class="qs">Is the $500 refundable?</div><p>Yes. If you don't join, you get it back. If you do, it comes off your tuition.</p></div>
+<div class="q"><div class="qs">I need to move my call.</div><p>Use the reschedule link in your confirmation email. If you left a deposit, your spot stays held.</p></div>
+<div class="q"><div class="qs">I already paid.</div><p>You're set. Your spot is held. Show up on time and the team will take it from there.</p></div>
+</div></div>
+<div class="sec final"><div class="wrap">
+<div class="h2">Want us to hold your spot?</div>
+<p class="lead">Leave the $500 deposit and one of the 20 spots is yours until your call.</p>
+<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P">Hold my spot for $500 →</a>
+</div></div>
+<div class="foot">Order of Kings (Goshen Tribe)</div>
+</div>
+</body>
+</html>
+
