@@ -48,7 +48,6 @@ for (const [name, iso, want] of CASES) {
       assert.doesNotMatch(vt, /before Day 1, at|Both hours|Two live hours|Before Day 1 and Day 2|both days already further|Come to whichever/);
       assert.match(vt, /Day 1's live VIP hour has passed and isn't part of this offer/);
       assert.match(vt, /A live hour with Dan before Day 2/);
-      assert.match(vt, /The Designed Backwards workbook/);
       assert.match(vt, /VIP closes Wed, Dec 9 at/);
     }
     if (want === 'closed') {
@@ -62,6 +61,10 @@ for (const [name, iso, want] of CASES) {
       assert.match(ct, /Day 2 hour with Dan/);
     } else assert.match(ct, /Add VIP hours \(Google\)/);
     assert.doesNotMatch(vt + ct, /recording|replay/i, 'no recording/replay promise');
+    // Workbook: delivered after the session, never as an instant download (Charles, Dec 8)
+    if (want !== 'closed') assert.match(vt, /The Designed Backwards workbook, shared after the VIP session/);
+    assert.match(ct, /Your VIP workbook will be shared after the VIP session\./);
+    assert.doesNotMatch(vt + ct, /download|instant access/i);
     // GA confirmation content untouched in every phase
     assert.match(ct, /Add both days to your calendar/);
   });
@@ -103,7 +106,7 @@ test('handler: VIP .ics -> Day 2-only file from boundary 1', async () => {
   assert.ok(at instanceof URL && at.pathname === '/designed-backwards-vip-day2.ics');
   const ics = read('designed-backwards-vip-day2.ics');
   assert.doesNotMatch(ics, /DTSTART:20261208T/, 'no Dec 8 events');
-  assert.match(ics, /DTSTART:20261209T170000Z/);
+  assert.deepEqual(ics.match(/DTSTART:\d{8}T\d{6}Z/g), ['DTSTART:20261209T170000Z', 'DTSTART:20261209T180000Z'], 'Day 2 VIP hour + Day 2 main session only');
   assert.match(ics, /\r\n/);
 });
 

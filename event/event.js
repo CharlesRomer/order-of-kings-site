@@ -71,7 +71,13 @@ window.EVENT_CONFIG = {
   if (/^(vip|confirmed)$/.test(document.body.dataset.page)) {
     // Reload at the next boundary so the server renders the new phase. Re-checked when the tab wakes up, since
     // background timers can be delayed.
-    const recheck = () => { if (vipPhaseAt(serverNow()) !== pagePhase) location.reload(); };
+    const recheck = () => {
+      if (vipPhaseAt(serverNow()) === pagePhase) return;
+      // Preview testing (?vip_now=…): carry the simulated clock forward instead of reloading the same instant.
+      const u = new URL(location.href);
+      if (u.searchParams.has('vip_now')) { u.searchParams.set('vip_now', new Date(serverNow()).toISOString()); location.replace(u.toString()); }
+      else location.reload();
+    };
     const next = [vipCut1, vipCut2].find(t => t > serverNow());
     if (next) setTimeout(recheck, Math.min(next - serverNow() + 1500, 2147483000));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); });

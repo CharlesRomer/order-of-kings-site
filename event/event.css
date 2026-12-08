@@ -457,6 +457,8 @@ html[data-vip-phase="closed"] [data-phase]:not([data-phase~="closed"]) { display
 .btn-cal:hover { background: #f1f5f9; }
 .btn-cal img, .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .vip-only-inline { display: none !important; }
+.vip-workbook-note { display: none; margin-top: 12px; font-size: 14px; color: var(--white-60); }
+.is-vip .vip-workbook-note { display: block; }
 .is-vip .vip-only-inline { display: inline-flex !important; }
 .cal-help { margin-top: 12px !important; font-size: 13px !important; color: var(--white-40) !important; }
 
