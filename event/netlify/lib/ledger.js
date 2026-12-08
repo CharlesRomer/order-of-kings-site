@@ -13,6 +13,13 @@
 //   no_webhook GHL_EVENT_WEBHOOK_URL not configured
 // Downstream receipt (actual enrollment) is a SEPARATE field, written only by the authenticated receipt endpoint.
 //
+// Identity and consent: `original` is the first submission, never modified. EVERY submission (first, repeats,
+// re-registrations) appends its own evidence to `submissions` (registration_id, time, phone, SMS consent + text,
+// source page). `consent_current` is always the NEWEST submission's consent, bound to that submission's phone:
+// no earlier "true" is sticky, and a consent given for one phone never carries to a new phone. Repeat submissions
+// are never sent outbound; when the newest consent/phone differs from what GHL was sent, the record is flagged
+// consent_reconciliation = 'pending' for an approved update route (not built here: see the PR blockers).
+//
 // Enrichment (revenue answer) has its own record and is never sent before the registration is accepted: it is
 // held, then flushed once after acceptance. Its payload carries no name / phone / consent, so it can't change identity.
 
@@ -99,6 +106,21 @@ async function update(store, key, fn, tries = 6) {
 
 const IDENTITY_FIELDS = ['email', 'first_name', 'last_name', 'full_name', 'phone', 'phone_raw', 'phone_country', 'sms_consent', 'sms_consent_at', 'sms_consent_text', 'sms_consent_source', 'registered_at'];
 const identityOf = p => Object.fromEntries(IDENTITY_FIELDS.map(k => [k, p[k] === undefined ? '' : p[k]]));
+const MAX_SUBMISSIONS = 50;
+const evidenceOf = (p, rid, iso) => ({
+  registration_id: rid, at: iso, phone: p.phone || '', phone_raw: p.phone_raw || '', sms_consent: p.sms_consent === true,
+  sms_consent_at: p.sms_consent_at || '', sms_consent_text: p.sms_consent_text || '', source: p.sms_consent_source || p.page || '',
+});
+const consentOf = ev => ({ sms_consent: ev.sms_consent, phone: ev.phone, at: ev.at, registration_id: ev.registration_id });
+const sameConsent = (a, b) => !!a && !!b && a.sms_consent === b.sms_consent && a.phone === b.phone;
+// Append a submission's evidence; newest wins for consent_current; flag if it differs from what GHL was sent.
+function withSubmission(r, ev) {
+  const submissions = (r.submissions || []).concat([ev]).slice(-MAX_SUBMISSIONS);
+  const consent_current = consentOf(ev);
+  const reference = r.sent_consent || (r.submissions && r.submissions[0] ? consentOf(r.submissions[0]) : null);
+  const changed = reference && !sameConsent(consent_current, reference);
+  return { ...r, submissions, consent_current, consent_reconciliation: changed ? 'pending' : (r.consent_reconciliation === 'pending' ? 'pending' : null), consent_reconciliation_reason: changed ? (consent_current.phone !== reference.phone ? 'phone_changed' : (consent_current.sms_consent ? 'consent_granted_later' : 'consent_withdrawn_later')) : (r.consent_reconciliation_reason || null) };
+}
 const RETRYABLE_PRIOR = ['rejected', 'not_sent', 'no_webhook'];
 
 // ---- Registration ----
@@ -115,6 +137,7 @@ async function register(deps, payload, clientRid) {
     v: 1, campaign: CAMPAIGN, email_hash: emailHash(payload.email), registration_id: rid, rid_source: validRid(clientRid) ? 'client' : 'server',
     state: 'sending', reason: 'claimed', lease_until: now + LEASE_MS, created_at: iso, updated_at: iso,
     original: identityOf(payload), original_fingerprint: fingerprint, attempts: [], repeats: [], previous: [], receipt: null,
+    submissions: [evidenceOf(payload, rid, iso)], consent_current: consentOf(evidenceOf(payload, rid, iso)), sent_consent: null, consent_reconciliation: null,
   };
   let claim = await store.setJSON(key, fresh, { onlyIfNew: true });
   let owned = !!(claim && claim.modified);
@@ -132,6 +155,7 @@ async function register(deps, payload, clientRid) {
       const took = await update(store, key, r => (RETRYABLE_PRIOR.includes(r.state) ? {
         ...r, previous: r.previous.concat([{ registration_id: r.registration_id, state: r.state, reason: r.reason, at: r.updated_at }]).slice(-MAX_REPEATS),
         registration_id: rid, state: 'sending', reason: 'claimed_after_' + r.state, lease_until: now + LEASE_MS, updated_at: iso, latest: identityOf(payload),
+        ...(() => { const w = withSubmission(r, evidenceOf(payload, rid, iso)); return { submissions: w.submissions, consent_current: w.consent_current }; })(),
       } : null));
       if (took && took.registration_id === rid && took.state === 'sending') { owned = true; record = took; }
       else ex = took;
@@ -139,7 +163,14 @@ async function register(deps, payload, clientRid) {
     if (!owned) {
       const same = ex.registration_id === rid;
       try {
-        await update(store, key, r => ({ ...r, repeats: r.repeats.concat([{ registration_id: rid, at: iso, same_request: same, identical_identity: fingerprint === r.original_fingerprint }]).slice(-MAX_REPEATS) }));
+        await update(store, key, r => {
+          const next = { ...r, repeats: r.repeats.concat([{ registration_id: rid, at: iso, same_request: same, identical_identity: fingerprint === r.original_fingerprint }]).slice(-MAX_REPEATS) };
+          const last = (r.submissions || [])[(r.submissions || []).length - 1];
+          const ev = evidenceOf(payload, rid, iso);
+          // A byte-identical retry of the same request adds no new evidence; anything else is appended.
+          if (same && last && last.registration_id === rid && sameConsent(consentOf(last), consentOf(ev)) && last.sms_consent_text === ev.sms_consent_text) return next;
+          return withSubmission(next, ev);
+        });
       } catch (e) { deps.log('ledger: could not record repeat', e.message); }
       return { state: ex.state, registration_id: ex.registration_id, duplicate: true, reason: ex.reason, receipt: ex.receipt || null };
     }
@@ -153,6 +184,9 @@ async function register(deps, payload, clientRid) {
   try {
     done = await update(store, key, r => (r.registration_id === rid ? {
       ...r, state: out.outcome, reason: out.reason, lease_until: null, updated_at: new Date(deps.now()).toISOString(), attempts: r.attempts.concat(out.attempts).slice(-20),
+      // What GHL was (possibly) given. Not set when it definitely wasn't delivered.
+      sent_consent: ['not_sent', 'rejected', 'no_webhook'].includes(out.outcome) ? r.sent_consent : { sms_consent: payload.sms_consent === true, phone: payload.phone || '', registration_id: rid, at: new Date(deps.now()).toISOString() },
+      ...(['not_sent', 'rejected', 'no_webhook'].includes(out.outcome) ? {} : (sameConsent(r.consent_current, { sms_consent: payload.sms_consent === true, phone: payload.phone || '' }) ? { consent_reconciliation: null, consent_reconciliation_reason: null } : {})),
     } : null));
   } catch (e) { deps.log('ledger: outcome write failed (lease will expire to unknown)', e.message); }
   if (out.outcome === 'accepted') await flushEnrichment(deps, payload.email).catch(e => deps.log('ledger: enrichment flush failed', e.message));

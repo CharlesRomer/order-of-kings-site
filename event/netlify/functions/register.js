@@ -15,6 +15,9 @@
 
 const crypto = require('crypto');
 const ledger = require('../lib/ledger');
+
+const { target } = require('../lib/env');
+exports._target = target;
 const META_DATASET_ID = '1624105552195579';
 const sha256 = v => crypto.createHash('sha256').update(v).digest('hex');
 
@@ -81,14 +84,20 @@ exports.handler = async function (event) {
     page: d.page || '', timezone: String(d.timezone || '').slice(0, 60), registered_at: d.registered_at || new Date().toISOString(), ph_id: d.ph_id || '',
   };
 
+  const tgt = target(event);
+  if (tgt.blocked) {
+    console.warn('register: non-production request blocked (' + tgt.why + '), host=' + tgt.host);
+    return reply(503, { state: 'blocked_nonproduction', reason: tgt.why });
+  }
+
   // VIP click: unchanged pass-through (not a registration, no ledger).
   if (d.event === 'vip_checkout_started') {
-    const st = await forwardToGhl(payload);
+    const st = await forwardToGhl(payload, tgt.webhookUrl);
     return st === 'ok' ? { statusCode: 200, body: 'ok' } : st === 'no-webhook' ? { statusCode: 202, body: 'stored (no webhook configured)' } : { statusCode: 502, body: 'upstream error' };
   }
 
-  const deps = await ledgerDeps(event);
-  if (!deps.store) return legacySingleAttempt(payload, d, event, isEvent, { qualified, rb });
+  const deps = await ledgerDeps(event, tgt);
+  if (!deps.store) return legacySingleAttempt(payload, d, event, isEvent, { qualified, rb }, tgt);
 
   let res;
   try {
@@ -99,23 +108,26 @@ exports.handler = async function (event) {
     // The ledger only throws BEFORE anything is sent (post-send write failures are caught inside it), so one
     // un-deduplicated attempt is the safest way not to drop the lead.
     console.error('register: ledger error before send, falling back to a single attempt', e.message);
-    return legacySingleAttempt(payload, d, event, isEvent, { qualified, rb });
+    return legacySingleAttempt(payload, d, event, isEvent, { qualified, rb }, tgt);
   }
   // Meta only for a first, non-duplicate request (repeats would count as new registrations otherwise)
-  if (!res.duplicate) await sendMeta(d, event.headers || {}, { registration: !isEvent, qualified, rb });
+  if (!res.duplicate && tgt.production) await sendMeta(d, event.headers || {}, { registration: !isEvent, qualified, rb });
   const code = res.state === 'accepted' ? 200 : ['unknown', 'held', 'no_webhook', 'sending'].includes(res.state) ? 202 : 502;
   return reply(code, { state: res.state, duplicate: !!res.duplicate, registration_id: res.registration_id || undefined, reason: res.reason || undefined, enrolled: res.receipt ? res.receipt.status === 'enrolled' : null });
 };
 
 const reply = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) });
 
-async function ledgerDeps(event) {
-  const base = { webhookUrl: process.env.GHL_EVENT_WEBHOOK_URL, fetch: (...a) => fetch(...a), now: () => Date.now(), sleep: ms => new Promise(r => setTimeout(r, ms)), log: (...a) => console.error(...a) };
-  if (globalThis.__REG_TEST_DEPS__) return Object.assign(base, globalThis.__REG_TEST_DEPS__);
+async function ledgerDeps(event, tgt) {
+  const base = { webhookUrl: tgt.webhookUrl, storeName: tgt.storeName, fetch: (...a) => fetch(...a), now: () => Date.now(), sleep: ms => new Promise(r => setTimeout(r, ms)), log: (...a) => console.error(...a) };
+  if (globalThis.__REG_TEST_DEPS__) {
+    const t = globalThis.__REG_TEST_DEPS__;
+    return Object.assign(base, t, { store: t.stores ? t.stores[tgt.storeName] : t.store });
+  }
   try {
     const { getStore, connectLambda } = require('@netlify/blobs');
     connectLambda(event);
-    return Object.assign(base, { store: getStore({ name: 'db-registrations', consistency: 'strong' }) });
+    return Object.assign(base, { store: getStore({ name: tgt.storeName, consistency: 'strong' }) });
   } catch (e) {
     console.error('register: ledger unavailable', e.message);
     return base;
@@ -123,20 +135,19 @@ async function ledgerDeps(event) {
 }
 
 // Ledger unavailable: ONE attempt, no automatic retry (a retry after an uncertain ACK could duplicate).
-async function legacySingleAttempt(payload, d, event, isEvent, meta) {
-  const url = process.env.GHL_EVENT_WEBHOOK_URL;
+async function legacySingleAttempt(payload, d, event, isEvent, meta, tgt) {
+  const url = tgt.webhookUrl;
   if (!url) return reply(202, { state: 'no_webhook', ledger: false });
   let c;
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, payload, d.registration_id && ledger.validRid(d.registration_id) ? { registration_id: d.registration_id } : {})), signal: AbortSignal.timeout(2500) });
     c = ledger.classifyResponse(r.status, await r.text().catch(() => ''));
   } catch (e) { c = ledger.classifyError(e); }
-  await sendMeta(d, event.headers || {}, { registration: !isEvent, qualified: meta.qualified, rb: meta.rb });
+  if (tgt.production) await sendMeta(d, event.headers || {}, { registration: !isEvent, qualified: meta.qualified, rb: meta.rb });
   return reply(c.outcome === 'accepted' ? 200 : c.outcome === 'unknown' ? 202 : 502, { state: c.outcome, reason: c.reason, ledger: false });
 }
 
-async function forwardToGhl(payload) {
-  const url = process.env.GHL_EVENT_WEBHOOK_URL;
+async function forwardToGhl(payload, url) {
   if (!url) { console.warn('register: GHL_EVENT_WEBHOOK_URL not set, skipping forward for', payload.email); return 'no-webhook'; }
   // Up to 3 attempts (0s, 0.5s, 1.2s back-off), each capped at 2.5s, so a GHL blip doesn't drop the lead
   // and the whole function stays inside Netlify's ~10s limit.

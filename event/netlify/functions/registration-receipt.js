@@ -10,6 +10,7 @@
 
 const crypto = require('crypto');
 const ledger = require('../lib/ledger');
+const { target } = require('../lib/env');
 
 const reply = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) });
 const safeEqual = (a, b) => {
@@ -25,12 +26,14 @@ exports.handler = async function (event) {
   if (!safeEqual(h['x-receipt-secret'] || h['X-Receipt-Secret'] || '', secret)) return reply(401, { error: 'unauthorized' });
   let b; try { b = JSON.parse(event.body || '{}'); } catch { return reply(400, { error: 'invalid JSON' }); }
 
+  // Same environment gate as register.js: previews / non-production hosts only ever touch the non-production ledger.
+  const tgt = target(event);
   let store;
-  if (globalThis.__REG_TEST_DEPS__) store = globalThis.__REG_TEST_DEPS__.store;
+  if (globalThis.__REG_TEST_DEPS__) { const t = globalThis.__REG_TEST_DEPS__; store = t.stores ? t.stores[tgt.storeName] : t.store; }
   else {
     const { getStore, connectLambda } = require('@netlify/blobs');
     connectLambda(event);
-    store = getStore({ name: 'db-registrations', consistency: 'strong' });
+    store = getStore({ name: tgt.storeName, consistency: 'strong' });
   }
   const r = await ledger.recordReceipt({ store, now: () => Date.now() }, b);
   return reply(r.code, r);
