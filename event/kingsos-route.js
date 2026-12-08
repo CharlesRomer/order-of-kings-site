@@ -12,27 +12,33 @@
  * route({ owner, businessRevenue, personalIncome }) -> { route: 'harry' | 'self_paced' | 'clarify', reason }
  *   owner:   true/false, 'yes'/'no', or the live application labels ('I own a business' / "I'm employed by a company")
  *   amounts: a number (USD), a numeric string ('120000', '$120,000', '120k', '1.5m'),
- *            or a bracket label from the live application form (see BRACKETS).
+ *            or a bracket label from application form VoghYG9q (see BRACKETS).
  */
 (function (root) {
   var LIMIT = 100000;
 
-  // Live application-form bracket labels (seen in PostHog, Dec 2026) mapped to [min, max] in USD, inclusive.
-  // A bracket qualifies only when its minimum is > $100K; it fails only when its maximum is <= $100K.
-  // A bracket that straddles the line (e.g. "$100k-$250k" includes exactly $100K) is ambiguous -> clarify.
+  // Bracket labels from Dylan's application form, Typeform VoghYG9q "The Orders Of Kings (WE)" (created Dec 7, 2026;
+  // labels as read by Viktor). Mapped to [min, max] in USD, inclusive. Labels are matched loosely (case, spaces,
+  // dash style and "/yr" ignored). A bracket qualifies only when its minimum is > $100K; it fails only when its
+  // maximum is <= $100K. "$100k-$250k" includes exactly $100K, so on its own it can't prove "more than $100K" -> clarify.
   var BRACKETS = {
-    '$0-$100k/yr': [0, 100000],
-    '$100k-$250k/yr': [100000, 250000],
-    '$250k-$500k/yr': [250000, 500000],
-    '$500k – $1m/yr': [500000, 1000000],
-    '$1m – $3m/yr': [1000000, 3000000],
-    '$3m – $5m/yr': [3000000, 5000000],
-    '$5m+/yr': [5000000, Infinity],
-    'under $50k/yr': [0, 49999],
-    '$50k - $100k/yr': [50000, 100000],
-    '$100k – $250k/yr': [100000, 250000],
-    '$250k+/yr': [250000, Infinity]
+    // Business revenue (/yr)
+    '$0-$100k': [0, 100000],
+    '$100k-$250k': [100000, 250000],
+    '$250k-$1m': [250000, 1000000],
+    '$1m-$3m': [1000000, 3000000],
+    '$3m-$10m': [3000000, 10000000],
+    '$10m-$25m': [10000000, 25000000],
+    '$25m+': [25000000, Infinity],
+    // Personal income (/yr)
+    'under $50k': [0, 49999],
+    '$50k-$100k': [50000, 100000],
+    '$250k+': [250000, Infinity]
+    // '$100k-$250k' (income) shares the revenue entry above
   };
+  var REVENUE_LABELS = ['$0-$100k/yr', '$100k-$250k/yr', '$250k-$1M/yr', '$1M-$3M/yr', '$3M-$10M/yr', '$10M-$25M/yr', '$25M+/yr'];
+  var INCOME_LABELS = ['Under $50K/yr', '$50K-$100K/yr', '$100K-$250K/yr', '$250K+/yr'];
+  function normLabel(v) { return String(v).toLowerCase().replace(/[\u2012-\u2015\u2212]/g, '-').replace(/\s*-\s*/g, '-').replace(/\s*\/\s*(yr|year)$/, '').replace(/\s+/g, ' ').trim(); }
 
   function parseOwner(v) {
     if (v === true || v === false) return v;
@@ -49,7 +55,8 @@
     if (typeof v !== 'string') return null;
     var s = v.trim().toLowerCase();
     if (!s) return null;
-    if (Object.prototype.hasOwnProperty.call(BRACKETS, s)) { var b = BRACKETS[s]; return { min: b[0], max: b[1] }; }
+    var nl = normLabel(s);
+    if (Object.prototype.hasOwnProperty.call(BRACKETS, nl)) { var b = BRACKETS[nl]; return { min: b[0], max: b[1] }; }
     var m = s.replace(/[$,\s]/g, '').replace(/(usd|\/yr|\/year|peryear)$/, '').match(/^(\d+(?:\.\d+)?)([km])?$/);
     if (!m) return null;
     var n = parseFloat(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
@@ -73,7 +80,20 @@
     return { route: 'harry', reason: 'Business owner with business revenue and personal income both above $100K.' };
   }
 
-  var api = { route: route, parseAmount: parseAmount, parseOwner: parseOwner, LIMIT: LIMIT, BRACKETS: BRACKETS };
+  // What VoghYG9q does TODAY (per Viktor, Dec 8): ownership is not checked.
+  //   revenue "$0-$100k" -> review screen; else income "Under $50K" or "$50K-$100K" -> review screen; else -> booking.
+  //   Missing answers can't happen there (every question is required), but we treat them as "review" here.
+  function liveForm(input) {
+    input = input || {};
+    var rev = input.businessRevenue == null ? '' : normLabel(input.businessRevenue);
+    var inc = input.personalIncome == null ? '' : normLabel(input.personalIncome);
+    if (!BRACKETS[rev] || !BRACKETS[inc]) return 'review';
+    if (rev === '$0-$100k') return 'review';
+    if (inc === 'under $50k' || inc === '$50k-$100k') return 'review';
+    return 'booking';
+  }
+
+  var api = { route: route, liveForm: liveForm, REVENUE_LABELS: REVENUE_LABELS, INCOME_LABELS: INCOME_LABELS, parseAmount: parseAmount, parseOwner: parseOwner, LIMIT: LIMIT, BRACKETS: BRACKETS };
 
   // Test cases required by the brief (plus edge cases). Used by kingsos-review.html and by Node.
   api.CASES = [
@@ -95,14 +115,19 @@
     { name: 'Owner, negative revenue', input: { owner: true, businessRevenue: -5, personalIncome: 500000 }, expect: 'clarify' },
     { name: 'Owner, NaN / Infinity', input: { owner: true, businessRevenue: NaN, personalIncome: Infinity }, expect: 'clarify' },
     { name: 'Owner, revenue missing, income $60K', input: { owner: true, personalIncome: 60000 }, expect: 'self_paced' },
-    { name: 'Live bracket "$100k-$250k/yr" (includes $100K)', input: { owner: 'I own a business', businessRevenue: '$100k-$250k/yr', personalIncome: 300000 }, expect: 'clarify' },
-    { name: 'Live brackets both clearly above', input: { owner: 'I own a business', businessRevenue: '$250k-$500k/yr', personalIncome: '$250K+/yr' }, expect: 'harry' },
-    { name: 'Live bracket "$0-$100k/yr"', input: { owner: 'I own a business', businessRevenue: '$0-$100k/yr', personalIncome: 500000 }, expect: 'self_paced' },
+    { name: 'Form: owner, $250k-$1M revenue, $250K+ income', input: { owner: 'I own a business', businessRevenue: '$250k-$1M/yr', personalIncome: '$250K+/yr' }, expect: 'harry', live: 'booking' },
+    { name: 'Form: owner, $25M+ revenue, $250K+ income (extra spacing)', input: { owner: 'I own a business', businessRevenue: '$25M+ /yr', personalIncome: '$250K+/yr' }, expect: 'harry', live: 'booking' },
+    { name: 'Form: EMPLOYEE, $1M-$3M revenue, $250K+ income', input: { owner: "I'm employed by a company", businessRevenue: '$1M-$3M/yr', personalIncome: '$250K+/yr' }, expect: 'self_paced', live: 'booking' },
+    { name: 'Form: owner, $0-$100k revenue, $250K+ income', input: { owner: 'I own a business', businessRevenue: '$0-$100k/yr', personalIncome: '$250K+/yr' }, expect: 'self_paced', live: 'review' },
+    { name: 'Form: owner, $3M-$10M revenue, $50K-$100K income', input: { owner: 'I own a business', businessRevenue: '$3M-$10M/yr', personalIncome: '$50K-$100K/yr' }, expect: 'self_paced', live: 'review' },
+    { name: 'Form: owner, $250k-$1M revenue, Under $50K income', input: { owner: 'I own a business', businessRevenue: '$250k-$1M/yr', personalIncome: 'Under $50K/yr' }, expect: 'self_paced', live: 'review' },
+    { name: 'Form: owner, $100k-$250k revenue (includes $100K), $250K+ income', input: { owner: 'I own a business', businessRevenue: '$100k\u2013$250k/yr', personalIncome: '$250K+/yr' }, expect: 'clarify', live: 'booking' },
+    { name: 'Form: owner, $250k-$1M revenue, $100K-$250K income (includes $100K)', input: { owner: 'I own a business', businessRevenue: '$250k-$1M/yr', personalIncome: '$100K-$250K/yr' }, expect: 'clarify', live: 'booking' },
     { name: 'Owner, "$120k" and "1.2m" strings', input: { owner: 'yes', businessRevenue: '1.2m', personalIncome: '$120k' }, expect: 'harry' }
   ];
 
   api.runCases = function () {
-    return api.CASES.map(function (c) { var r = route(c.input); return { name: c.name, expect: c.expect, got: r.route, reason: r.reason, pass: r.route === c.expect }; });
+    return api.CASES.map(function (c) { var r = route(c.input); return { name: c.name, expect: c.expect, got: r.route, reason: r.reason, pass: r.route === c.expect, live: c.live ? liveForm(c.input) : null, liveExpect: c.live || null }; });
   };
 
   if (typeof module === 'object' && module.exports) module.exports = api;

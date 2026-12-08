@@ -62,8 +62,8 @@
       <div class="mock">
         <div><label for="m-owner">Business owner?</label>
           <select id="m-owner"><option value="">(no answer)</option><option value="I own a business">I own a business</option><option value="I'm employed by a company">I'm employed by a company</option><option value="sort of">Unclear answer</option></select></div>
-        <div><label for="m-rev">Business revenue (USD)</label><input id="m-rev" inputmode="decimal" placeholder="e.g. 150000, 120k or a live bracket" list="m-brackets" /></div>
-        <div><label for="m-inc">Personal income (USD)</label><input id="m-inc" inputmode="decimal" placeholder="e.g. 150000 or 120k" list="m-brackets" /></div>
+        <div><label for="m-rev">Business revenue (USD)</label><input id="m-rev" inputmode="decimal" placeholder="e.g. 150000 or a form bracket" list="m-brackets" /></div>
+        <div><label for="m-inc">Personal income (USD)</label><input id="m-inc" inputmode="decimal" placeholder="e.g. 150000 or a form bracket" list="m-brackets" /></div>
       </div>
       <datalist id="m-brackets"></datalist>
       <div class="mock-out" id="m-out" aria-live="polite"></div>
@@ -71,16 +71,23 @@
 
     <h3 class="h4" style="margin-top:24px">Test cases (run live in this page)</h3>
     <p id="t-sum"></p>
-    <div class="tbl-scroll"><table class="rv" id="t-table"><thead><tr><th>Case</th><th>Expected</th><th>Result</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tbl-scroll"><table class="rv" id="t-table"><thead><tr><th>Case</th><th>New rule: expected</th><th>Result</th><th></th><th>Form today</th></tr></thead><tbody></tbody></table></div>
 
-    <h2 class="h3">2. What the live application form can and can&rsquo;t support (read-only check)</h2>
-    <p>From the answers the live application Typeform (HFwJlLZg) sends to PostHog via <code>typeform-webhook.js</code>. I could not open the form itself (no API access to that workspace), so question wording is inferred from the answers. Nothing was changed.</p>
+    <h2 class="h3">2. The application form: Dylan&rsquo;s Typeform VoghYG9q &ldquo;The Orders Of Kings (WE)&rdquo;</h2>
+    <p>Created Dec 7, 2026, 0 responses so far. Read live by Viktor on Dec 8; this page models it from that read. (An earlier version of these notes used the older form HFwJlLZg; that&rsquo;s superseded.) Nothing was changed in the form.</p>
     <ul class="plain">
-      <li><b>Ownership:</b> &ldquo;I own a business&rdquo; / &ldquo;I&rsquo;m employed by a company&rdquo;. Usable.</li>
-      <li><b>Business revenue (owners):</b> brackets &ldquo;$0-$100k/yr&rdquo;, &ldquo;$100k-$250k/yr&rdquo;, &ldquo;$250k-$500k/yr&rdquo;, up to &ldquo;$5M+/yr&rdquo;. The first two both include exactly $100K, so a &ldquo;$100k-$250k&rdquo; answer can&rsquo;t prove &ldquo;more than $100K&rdquo;. The mock treats it as ambiguous. No time period is stated beyond &ldquo;/yr&rdquo;.</li>
-      <li><b>Personal income:</b> a bracket question (&ldquo;Under $50K/yr&rdquo; &hellip; &ldquo;$250K+/yr&rdquo;) only appears for employed applicants. Owners don&rsquo;t seem to get it. There is also a free-text number field (answers like &ldquo;100000&rdquo;, &ldquo;200k&rdquo;) shown to some owners; its wording couldn&rsquo;t be confirmed.</li>
-      <li><b>Result:</b> the live form can&rsquo;t reliably apply the new rule for owners yet. It needs a clear personal-income question for owners, bracket edges that don&rsquo;t include $100K in the qualifying bracket (e.g. &ldquo;$100K or less&rdquo; / &ldquo;More than $100K&ndash;$250K&rdquo;), and a defined period for both questions (not invented here).</li>
+      <li><b>Everyone answers every question</b>, in this order: owner or employed, business revenue, years in business, personal income, marital status, open text. So owners <b>do</b> get the personal-income question.</li>
+      <li><b>Revenue brackets (/yr):</b> $0-$100k, $100k-$250k, $250k-$1M, $1M-$3M, $3M-$10M, $10M-$25M, $25M+.</li>
+      <li><b>Income brackets (/yr):</b> Under $50K, $50K-$100K, $100K-$250K, $250K+.</li>
+      <li><b>Endings today:</b> revenue $0-$100k &rarr; &ldquo;team will review&rdquo; screen. Otherwise income under $100K &rarr; the same review screen. Otherwise &rarr; booking (<code>orderofkings.org/book-webinar</code>).</li>
     </ul>
+    <p style="margin-top:14px"><b>Where today&rsquo;s form differs from the new rule</b> (the &ldquo;Form today&rdquo; column in the test table shows each case):</p>
+    <ol class="plain">
+      <li><b>Ownership isn&rsquo;t checked.</b> An employee who picks $100k+ revenue and $100K+ income reaches booking. Under the new rule they go to self-paced. This is the main gap.</li>
+      <li><b>The $100K edges overlap.</b> &ldquo;$0-$100k&rdquo; and &ldquo;$100k-$250k&rdquo; (and &ldquo;$50K-$100K&rdquo; / &ldquo;$100K-$250K&rdquo;) both include exactly $100K, so the $100K&ndash;$250K answers can&rsquo;t prove &ldquo;more than $100K&rdquo;. Today they go to booking. The strict mock treats them as &ldquo;ask again&rdquo;. Simplest fix: relabel the lower bracket &ldquo;$100K or less&rdquo; and the next one &ldquo;Over $100K&ndash;$250K&rdquo;, for both questions. Then the mock and the form agree with no extra step.</li>
+      <li><b>No period is defined</b> for either amount beyond &ldquo;/yr&rdquo; (e.g. last 12 months vs last calendar year vs expected this year). Not invented here.</li>
+      <li><b>Self-paced destination:</b> today non-qualifiers see the &ldquo;team will review&rdquo; screen. Where they should land instead (this KingsOS page, once approved) is still to decide.</li>
+    </ol>
 
     <h2 class="h3">3. Asset status (every proposed resource)</h2>
     <p>Verified: Dan&rsquo;s framework PDF (KingsOS_12_Tools_Brief.pdf, Draft 2, SHA-256 matches the brief), its text extraction, and the implementation brief. Every resource below is a proposal.</p>
@@ -105,7 +112,7 @@
       <li>Any firm January 2027 start/availability date.</li>
       <li>California event: include or not, and only then its terms.</li>
       <li>Family Analyzer scope, tithe definition, final tool names (Dan&rsquo;s p.8 &ldquo;still to decide&rdquo;, including seven vs ten vs twelve tools).</li>
-      <li>Application form: personal-income question for owners, $100K bracket edges and the period for both financial questions (section 2).</li>
+      <li>Application form VoghYG9q: add the ownership check to its endings, fix the $100K bracket edges, define the period for both amounts, and choose the self-paced destination (section 2).</li>
       <li>Approval of the routing change itself and of where self-paced applicants land (the live flow is unchanged).</li>
       <li>Final URL/domain, analytics and pixel plan for the live page (none loaded in preview).</li>
     </ol>
@@ -120,14 +127,15 @@
 
       // Datalist of live bracket labels
       var dl = document.getElementById('m-brackets');
-      Object.keys(R.BRACKETS).forEach(function (k) { var o = document.createElement('option'); o.value = k; dl.appendChild(o); });
+      R.REVENUE_LABELS.concat(R.INCOME_LABELS).forEach(function (k) { var o = document.createElement('option'); o.value = k; dl.appendChild(o); });
 
       // Interactive mock
       var o = document.getElementById('m-owner'), rv = document.getElementById('m-rev'), ic = document.getElementById('m-inc'), out = document.getElementById('m-out');
       function upd() {
         var r = R.route({ owner: o.value || undefined, businessRevenue: rv.value || undefined, personalIncome: ic.value || undefined });
         out.innerHTML = '<b>' + badge(r.route) + '</b><p style="margin-top:8px">' + r.reason + '</p>' +
-          (r.route === 'harry' ? '<p class="muted small">In the live flow this would show Harry’s booking page. Not embedded in the preview.</p>' : '');
+          (r.route === 'harry' ? '<p class="muted small">In the live flow this would show Harry’s booking page. Not embedded in the preview.</p>' : '') +
+          '<p class="muted small" style="margin-top:8px">Form VoghYG9q today (brackets only): <b>' + (R.liveForm({ businessRevenue: rv.value, personalIncome: ic.value }) === 'booking' ? 'booking' : 'review screen') + '</b></p>';
       }
       [o, rv, ic].forEach(function (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); });
       upd();
@@ -137,10 +145,10 @@
       res.forEach(function (x) {
         if (x.pass) pass++;
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + x.name + '</td><td>' + badge(x.expect) + '</td><td>' + badge(x.got) + '</td><td>' + (x.pass ? '<span class="st st-ok">Pass</span>' : '<span class="st st-todo">FAIL</span>') + '</td>';
+        tr.innerHTML = '<td>' + x.name + '</td><td>' + badge(x.expect) + '</td><td>' + badge(x.got) + '</td><td>' + (x.pass ? '<span class="st st-ok">Pass</span>' : '<span class="st st-todo">FAIL</span>') + '</td><td>' + (x.live ? (x.live === 'booking' ? '<span class="st st-harry">Booking</span>' : '<span class="st st-clar">Review screen</span>') + (((x.live === 'booking') !== (x.got === 'harry')) ? ' <b style="color:#fca5a5">differs</b>' : '') : '<span class="muted small">n/a</span>') + '</td>';
         tb.appendChild(tr);
       });
-      document.getElementById('t-sum').innerHTML = '<b>' + pass + ' / ' + res.length + ' pass.</b> None of the non-qualifying cases reaches Harry’s scheduler.';
+      document.getElementById('t-sum').innerHTML = '<b>' + pass + ' / ' + res.length + ' pass.</b> None of the non-qualifying cases reaches Harry’s scheduler. The last column shows what form VoghYG9q does today.';
       document.documentElement.setAttribute('data-tests', pass === res.length ? 'pass' : 'fail');
 
       // Asset status
