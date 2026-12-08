@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    // VIP phase fallback. The edge function (netlify/edge-functions/vip-phase.js) normally sets data-vip-phase from
+    // SERVER time and removes the other phases' blocks. If it didn't run, pick the phase from this device's clock so
+    // the CSS in event.css still hides the blocks that don't apply. Boundaries: 17:00Z Dec 8 and 16:45Z Dec 9 2026.
+    (function () {
+      var h = document.documentElement;
+      if (h.getAttribute('data-vip-phase')) return;
+      var t = Date.now();
+      h.setAttribute('data-vip-phase', t < Date.parse('2026-12-08T17:00:00Z') ? 'both' : t < Date.parse('2026-12-09T16:45:00Z') ? 'day2' : 'closed');
+      h.setAttribute('data-vip-phase-source', 'client');
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="img/logo.png" />
@@ -73,11 +85,11 @@
           <div class="cal-mock" aria-label="Your sessions">
             <div class="cm-row"><span class="cm-day">Day 1</span><span class="cm-date" data-fill="day1-short">Tue, Dec 8</span><span class="cm-time" data-fill="session-time">10 AM PT</span></div>
             <div class="cm-row"><span class="cm-day">Day 2</span><span class="cm-date" data-fill="day2-short">Wed, Dec 9</span><span class="cm-time" data-fill="session-time">10 AM PT</span></div>
-            <div class="cm-row cm-vip vip-only"><span class="cm-day">VIP</span><span class="cm-date">Hour with Dan</span><span class="cm-time" data-fill="vip-time">9 AM PT</span></div>
+            <!--phase:both--><div class="cm-row cm-vip vip-only" data-phase="both"><span class="cm-day">VIP</span><span class="cm-date">Hour with Dan</span><span class="cm-time" data-fill="vip-time">9 AM PT</span></div><!--/phase--><!--phase:day2 closed--><div class="cm-row cm-vip vip-only" data-phase="day2 closed"><span class="cm-day">VIP</span><span class="cm-date">Day 2 hour with Dan</span><span class="cm-time" data-fill="vip-time">9 AM PT</span></div><!--/phase-->
           </div>
           <div class="nstep-go">
             <a class="btn btn-primary btn-block nstep-cta" data-gcal="both" href="#" target="_blank" rel="noopener"><img src="img/gcal.png" alt="" />Add to Google Calendar</a>
-            <p class="nstep-alt"><a data-ics href="designed-backwards.ics">Apple / Outlook calendar</a><span class="vip-only-inline"><a data-gcal="vip" href="#" target="_blank" rel="noopener">Add VIP hours (Google)</a></span></p>
+            <p class="nstep-alt"><a data-ics href="designed-backwards.ics">Apple / Outlook calendar</a><span class="vip-only-inline"><a data-gcal="vip" href="#" target="_blank" rel="noopener"><!--phase:both--><span data-phase="both">Add VIP hours (Google)</span><!--/phase--><!--phase:day2 closed--><span data-phase="day2 closed">Add the Day 2 VIP hour (Google)</span><!--/phase--></a></span></p>
           </div>
         </div>
         <div class="card nstep" data-step="2">
@@ -98,7 +110,7 @@
         </div>
       </div>
 
-      <p class="tz-line">Times are shown in your time zone (<span data-fill="tz-name">Pacific Time</span>). Fixed time: <strong>10 AM Pacific / 1 PM Eastern</strong><span class="vip-only"> (VIP hour 9 AM Pacific / 12 PM Eastern)</span>.</p>
+      <p class="tz-line">Times are shown in your time zone (<span data-fill="tz-name">Pacific Time</span>). Fixed time: <strong>10 AM Pacific / 1 PM Eastern</strong><!--phase:both--><span class="vip-only" data-phase="both"> (VIP hour 9 AM Pacific / 12 PM Eastern)</span><!--/phase--><!--phase:day2 closed--><span class="vip-only" data-phase="day2 closed"> (Day 2 VIP hour 9 AM Pacific / 12 PM Eastern)</span><!--/phase-->.</p>
     </div>
   </header>
 

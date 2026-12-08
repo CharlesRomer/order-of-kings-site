@@ -24,6 +24,10 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 strong { font-weight: 600; color: var(--white); }
 [hidden] { display: none !important; }
+/* VIP lifecycle phases (see netlify/edge-functions/vip-phase.js): blocks marked data-phase show only in their phase */
+html[data-vip-phase="both"] [data-phase]:not([data-phase~="both"]),
+html[data-vip-phase="day2"] [data-phase]:not([data-phase~="day2"]),
+html[data-vip-phase="closed"] [data-phase]:not([data-phase~="closed"]) { display: none !important; }
 
 .container { max-width: var(--container); margin: 0 auto; padding: 0 28px; }
 .narrow { max-width: var(--narrow); margin: 0 auto; }
