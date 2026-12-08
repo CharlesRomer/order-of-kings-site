@@ -17,11 +17,15 @@
   var LABEL   = 'GA Zoom – OOK 2-Day Webinar Dec 2026';
   var WEBINAR = 'ook-2day-dec-2026';
 
-  var q = new URLSearchParams(location.search);
-  var uid    = q.get('uid')          || null;
-  var source = q.get('utm_source')   || null;
-  var camp   = q.get('utm_campaign') || null;
-  var medium = q.get('utm_medium')   || null;
+  // URLSearchParams decodes + as space; use decodeURIComponent on raw match to preserve it
+  function getParam(name) {
+    var m = location.search.match('[?&]' + name + '=([^&#]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  var uid    = getParam('uid');
+  var source = getParam('utm_source');
+  var camp   = getParam('utm_campaign');
+  var medium = getParam('utm_medium');
 
   function uuid() {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
