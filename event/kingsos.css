@@ -1,5 +1,5 @@
 /* =====================================================
-   KingsOS offer page (PREVIEW). Loaded after event.css and scoped to [data-page="kingsos"].
+   KingsOS offer page. Loaded after event.css and scoped to [data-page="kingsos"].
    Brand: event.css tokens, type and components, unchanged.
    Gold: the exact values from the approved VIP treatment in event.css
    ("VIP page: champagne-gold accents" block and the flat gold VIP button). No new gold hex values.
@@ -12,18 +12,6 @@
   --m1: var(--gold); --m2: var(--gold-light); --m3: var(--blue-light); --m4: var(--white);
 }
 .w-I { --mc: var(--m1); } .w-II { --mc: var(--m2); } .w-III { --mc: var(--m3); } .w-IV { --mc: var(--m4); }
-
-/* ── Preview tooling (not part of the customer design) ── */
-.pv-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 7px 16px; background: #3a0d0d; border-bottom: 1px solid rgba(248,113,113,0.45); font: 600 12.5px/1.4 var(--font-body); color: #fecaca; text-align: center; }
-.pv-bar b { color: #fff; letter-spacing: 0.08em; }
-.pv-bar a, .pv-bar button { display: inline-flex; align-items: center; min-height: 36px; color: #fff; font: inherit; background: none; border: 1px solid rgba(254,202,202,0.45); border-radius: 999px; padding: 4px 12px; cursor: pointer; text-decoration: none; }
-.pv-bar a:hover, .pv-bar button:hover { background: rgba(255,255,255,0.08); }
-[data-page="kingsos"] .nav { top: var(--pv-h, 50px); }
-.rv-note { margin: 18px 0 0; padding: 12px 14px; border: 1px dashed rgba(248,113,113,0.6); border-radius: 10px; background: rgba(127,29,29,0.18); font: 500 13.5px/1.5 var(--font-body); color: #fecaca; text-align: left; }
-.rv-note::before { content: 'Review note · '; font-weight: 700; color: #fff; }
-.rv-note b, .rv-note code { color: #fff; }
-.rv-note.narrow { margin-left: auto; margin-right: auto; margin-top: 28px; max-width: var(--narrow); }
-.rv-hidden .rv-note { display: none; }
 
 /* ── Shared ── */
 [data-page="kingsos"] .label, [data-page="kingsos"] .accent { color: var(--gold); }
@@ -38,7 +26,7 @@
 .ks-head .lead { margin-top: 12px; }
 
 /* ── 1. Hero: copy left, the twelve-tool wheel right ── */
-.ks-hero { padding: calc(var(--pv-h, 50px) + 116px) 0 96px; position: relative; overflow: hidden;
+.ks-hero { padding: 116px 0 96px; position: relative; overflow: hidden;
   background:
     radial-gradient(640px 520px at 78% 38%, rgba(212,180,131,0.13), transparent 70%),
     radial-gradient(900px 500px at 20% -10%, rgba(37,99,235,0.10), transparent 70%),
@@ -278,7 +266,7 @@ i.off { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
 @media (max-width: 640px) {
   .container { padding: 0 20px; }
   [data-page="kingsos"] .section { padding: 72px 0; }
-  .ks-hero { padding: calc(var(--pv-h, 50px) + 96px) 0 64px; }
+  .ks-hero { padding: 96px 0 64px; }
   .ks-hero-copy { text-align: center; }
   .ks-hero .lead { margin-left: auto; margin-right: auto; }
   .ks-inside { justify-content: center; }
@@ -301,12 +289,9 @@ i.off { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
   .cmp-them { border-right: 1px solid var(--border); border-bottom: 0; border-radius: 18px 18px 0 0; margin: 0 14px; }
   .cmp-col { padding: 24px; }
   .ks-offer { padding: 32px 22px 26px; }
-  .pv-bar { font-size: 11.5px; gap: 6px; padding: 6px 10px; }
-  .pv-bar .pv-long { display: none; }
-  .pv-bar a, .pv-bar button { padding: 4px 10px; }
-}
+      }
 @media (prefers-reduced-motion: reduce) {
   [data-page="kingsos"] *, [data-page="kingsos"] *::before, [data-page="kingsos"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
 }
-#price { scroll-margin-top: calc(var(--pv-h, 0px) + 88px); }
+#price { scroll-margin-top: 88px; }

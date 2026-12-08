@@ -1,37 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- KingsOS offer page: PREVIEW ONLY. Not linked from any live page. Buy buttons go to the real Whop checkout. No analytics or pixel.
-       On the production host it shows "not available" (guard below), so an accidental merge can't publish it. -->
-  <script>
-    (function () {
-      if (/^(www\.)?(event\.)?orderofkings\.org$/i.test(location.hostname)) {
-        document.documentElement.setAttribute('data-blocked', '1');
-        document.addEventListener('DOMContentLoaded', function () {
-          document.body.innerHTML = '<main class="ks-blocked" style="max-width:560px;margin:20vh auto;padding:0 24px;text-align:center;font:400 17px/1.6 sans-serif;color:#f8f8fa"><p>This page isn&rsquo;t available.</p><p><a href="/" style="color:#d4b483">Go to the homepage</a></p></main>';
-        });
-      }
-    })();
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>KingsOS · An offer for Order of Kings applicants (PREVIEW)</title>
+  <title>KingsOS · Dan Romer&rsquo;s operating system | Order of Kings</title>
   <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@600;700&display=swap" />
   <link rel="stylesheet" href="event.css" />
   <link rel="stylesheet" href="kingsos.css" />
-  <style>html[data-blocked] body > :not(.ks-blocked) { display: none; }</style>
 </head>
-<body data-page="kingsos" class="rv-hidden">
+<body data-page="kingsos">
 
-  <div class="pv-bar" role="note">
-    <span><b>PREVIEW</b><span class="pv-long"> · Not public · Checkout is a real Whop payment</span></span>
-    <button type="button" id="rv-toggle" aria-pressed="false">Show review notes</button>
-    <a href="kingsos-review">Review notes</a>
-  </div>
 
   <nav class="nav">
     <div class="container">
@@ -58,7 +40,6 @@
           <a href="#price" class="btn btn-primary btn-lg" data-ks-cta="hero">Get KingsOS</a>
           <p>Self-paced · January 2027 · Open to every applicant</p>
         </div>
-        <p class="rv-note">Framing for applicants below the $100K line on form VoghYG9q. The form sends owners with revenue under $100K and employees with income under $100K here (the form already redirects to this exact path). The copy names no criteria. It explains the decision as fit for one program&rsquo;s stage, never about the person, then reciprocity (&ldquo;don&rsquo;t leave with nothing&rdquo;), then the offer. Dan/Charles to approve the wording. <code>?first_name=</code> adds the name after &ldquo;Thank you for applying&rdquo;.</p>
       </div>
       <div class="ks-hero-art">
         <svg class="wheel" viewBox="0 0 600 600" role="img" aria-labelledby="wheel-t"><title id="wheel-t">The twelve KingsOS tools in four movements: The Man (1 to 3), The House (4 to 7), The Engine (8 to 11) and The Harvest (12)</title>
@@ -159,7 +140,6 @@
           <p>Daily, weekly, monthly and yearly reviews that tie all twelve tools together.</p>
         </article>
       </div>
-      <p class="rv-note narrow">Every resource here is a proposed package, <b>to produce / not verified</b>. The small visuals are illustrations (no thumbnails, playable videos or download links). No dollar values on the stack: none are approved. The in-person event (one, California) is included per Charles, Dec 8; its terms are open.</p>
     </div>
   </section>
 
@@ -310,7 +290,6 @@
         </div>
       </div>
       </div>
-      <p class="rv-note narrow">Tool names, numbers, movements and verses match Dan&rsquo;s KingsOS brief (Draft 2, 1 Dec 2026). Family Analyzer stays &ldquo;in design&rdquo;; tithe definition open (p.8). No completion time promised.</p>
     </div>
   </section>
 
@@ -370,7 +349,6 @@
         </figure>
 
       </div>
-      <p class="rv-note narrow">Illustrations of the outputs Dan&rsquo;s brief describes (p.3, p.5, p.6), with made-up sample data. Not screenshots of existing templates.</p>
     </div>
   </section>
 
@@ -402,7 +380,6 @@
         </div>
       </div>
       <p class="cmp-not"><b>Not included:</b> live coaching or calls, the annual program&rsquo;s membership, done-for-you work, financial/tax/legal/counseling services.</p>
-      <p class="rv-note narrow">Annual-program column kept deliberately generic; confirm each line (and &ldquo;the same operating system&rdquo;) with Charles. In-person event: Charles confirmed one California event is included (Dec 8). Still open: date, venue, length, who attends from the team, travel/accommodation, capacity and what happens if someone can&rsquo;t attend.</p>
     </div>
   </section>
 
@@ -425,7 +402,6 @@
         </ul>
         <a href="https://whop.com/checkout/plan_HIBrKgX4HvoPd" class="btn btn-primary btn-block btn-lg" data-ks-cta="offer">Get KingsOS &mdash; $7,000</a>
         <p class="ks-open"><b>Payment plans available.</b> Pay in full or spread it out at checkout with buy-now-pay-later options such as Klarna, Affirm or Afterpay, depending on your country. Secure checkout by Whop.</p>
-        <p class="rv-note">Confirmed: $7,000, January 2027, self-paced, twelve tools, no enrollment cap. Checkout: Whop plan plan_HIBrKgX4HvoPd (hidden, $7,000 one-time, BNPL via Whop payment defaults). Open: dates, access length, platform, agreement, refunds. &ldquo;12 workbooks / 12 guides&rdquo; = one per tool as proposed in the brief; confirm before launch.</p>
       </div>
       <aside class="ks-ask" aria-labelledby="ks-ask-h">
         <div class="ks-ask-copy">
@@ -449,9 +425,9 @@
         <details><summary>How does self-paced work?</summary><p>For each tool you watch Dan&rsquo;s recorded video lesson, work through the workbook, fill in the template and add it to your rhythm. You move at your own pace.</p></details>
         <details><summary>Is there live coaching or access to Dan?</summary><p>No. KingsOS is self-paced training. The lessons are recorded. It doesn&rsquo;t include live calls, coaching or personal access to Dan, and it isn&rsquo;t the annual program&rsquo;s membership. The one live part is the in-person event in California.</p></details>
         <details><summary>Does it fit if I&rsquo;m employed, work solo or am still building a business?</summary><p>Yes. The personal and family tools apply to everyone. The business tools adapt: use them in the team you lead, map the seats you hold in your own business, or treat them as the plan for the business you&rsquo;re building.</p></details>
-        <details><summary>Is there an in-person event?</summary><p>Yes, one. KingsOS includes one in-person event in California. The date, venue and what&rsquo;s covered will be confirmed before enrollment opens.</p></details>
+        <details><summary>Is there an in-person event?</summary><p>Yes, one. KingsOS includes one in-person event in California. The date, venue and details will be sent to you by email once they&rsquo;re set.</p></details>
         <details><summary>Are there payment plans?</summary><p>Yes. At checkout you can pay in full or choose a buy-now-pay-later option such as Klarna, Affirm or Afterpay. Which options you see depends on your country.</p></details>
-        <details><summary>When does it start, and what about refunds?</summary><p class="tbc">To be confirmed before enrollment opens.</p></details>
+        <details><summary>When does it start?</summary><p>KingsOS opens in January 2027. After you enroll, you&rsquo;ll get your access details by email. Any questions before you join, including about refunds, email or text us using the details above and we&rsquo;ll answer them.</p></details>
       </div>
     </div>
   </section>
@@ -473,7 +449,6 @@
         <p><strong>Earnings and results disclaimer.</strong> Order of Kings and Dan Romer make no promise or guarantee of income, earnings, business growth, savings, or any other financial, personal, marriage, family or spiritual result from KingsOS or any program offered. Your results depend on many factors, including your background, experience, effort, business, industry, market conditions and personal circumstances, and you may see no results at all. Every business carries risk, and any decision you make based on what you learn is your own responsibility.</p>
         <p>Nothing in KingsOS is financial, investment, tax, legal, medical, psychological or counseling advice. Please speak with a qualified professional about your situation. Scripture and spiritual teaching are shared as encouragement and teaching, not as a promise of any particular financial or business outcome. Scripture quotations are from the King James Version. Examples on this page use sample data.</p>
       </div>
-      <p class="rv-note">Disclaimers adapted from the approved /vip footer. Offer terms, purchase agreement and refund policy still need approval and a footer link.</p>
     </div>
   </footer>
 
@@ -486,16 +461,6 @@
         if (/^[\p{L}][\p{L}' .-]*$/u.test(n)) document.querySelectorAll('[data-first-name]').forEach(function (el) { el.textContent = ', ' + n; });
       } catch (e) {}
 
-      // Review notes toggle (preview tooling; hidden by default)
-      var t = document.getElementById('rv-toggle');
-      t.addEventListener('click', function () {
-        var hide = document.body.classList.toggle('rv-hidden');
-        t.setAttribute('aria-pressed', String(!hide));
-        t.textContent = hide ? 'Show review notes' : 'Hide review notes';
-      });
-      var bar = document.querySelector('.pv-bar');
-      function fit() { document.body.style.setProperty('--pv-h', bar.offsetHeight + 'px'); }
-      fit(); window.addEventListener('resize', fit);
 
       // Wheel / hash links open that tool
       function openTool(id) {
