@@ -309,3 +309,4 @@ i.off { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
   [data-page="kingsos"] *, [data-page="kingsos"] *::before, [data-page="kingsos"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
 }
+#price { scroll-margin-top: calc(var(--pv-h, 0px) + 88px); }
