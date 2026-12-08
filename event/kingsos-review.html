@@ -38,7 +38,8 @@
     .st-harry { background: rgba(212,180,131,0.14); color: var(--gold-light); border: 1px solid var(--gold-line); }
     .st-self { background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
     .st-clar { background: rgba(250,204,21,0.10); color: #fde68a; border: 1px solid rgba(250,204,21,0.35); }
-    .mock { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+    .st-pend { background: rgba(167,139,250,0.12); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.4); }
+    .mock { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
     .mock label { display: block; font-size: 13px; color: var(--white-80); margin-bottom: 6px; }
     .mock select, .mock input { width: 100%; background: var(--deep); border: 1px solid var(--border); border-radius: 10px; color: var(--white); padding: 12px; font: 400 16px var(--font-body); }
     .mock-out { margin-top: 16px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
@@ -54,14 +55,17 @@
     <h1 class="h2">Preview status, routing mock and launch blockers</h1>
     <p>Everything here is for review. Nothing on this preview is linked from a live page, takes payment, loads analytics/pixel, or changes any live form or routing.</p>
 
-    <h2 class="h3">1. Routing rule (documentation + mock only)</h2>
-    <p>Only a <b>business owner</b> with <b>both</b> business revenue <b>&gt; $100,000</b> and personal income <b>&gt; $100,000</b> sees Harry&rsquo;s scheduler. Everyone else goes to the KingsOS self-paced path. Exactly $100,000 does not qualify. Missing, ambiguous or invalid answers never unlock the scheduler: the outcome is &ldquo;ask again&rdquo;, unless another valid answer already settles it as self-paced. Income is never inferred from revenue. Logic: <code>kingsos-route.js</code>.</p>
+    <h2 class="h3">1. Routing rule (documentation + mock only): <span class="st st-clar">partly pending</span></h2>
+    <p><b>Charles (via Viktor, Dec 8):</b> &ldquo;Anybody, whether they are employed or run a business, as long as you&rsquo;re making over $100,000 a year, you can book with us. Anybody making under $100,000 a year, whether business, employed, or personal income, will go to that $7K offer page.&rdquo;</p>
+    <ul class="plain">
+      <li><b>Settled:</b> employed applicants may book; business ownership is <b>not</b> required. The earlier &ldquo;owner AND revenue AND income&rdquo; rule is retired. People under $100K go to this KingsOS page once it&rsquo;s live (today they see the &ldquo;team will review&rdquo; screen).</li>
+      <li><b>Pending clarification (Viktor with Charles):</b> how business revenue and personal income combine when one is $100K+ and the other isn&rsquo;t, and the exact-$100K boundary. The mock marks these <span class="st st-pend">Pending</span> and doesn&rsquo;t decide them.</li>
+      <li>The mock only decides cases both readings agree on: both answers $100K+ &rarr; booking; both under &rarr; KingsOS. Missing or invalid answers never reach booking. Logic: <code>kingsos-route.js</code>.</li>
+    </ul>
 
     <div class="card" style="margin-top:16px">
       <h3 class="h4">Try it</h3>
       <div class="mock">
-        <div><label for="m-owner">Business owner?</label>
-          <select id="m-owner"><option value="">(no answer)</option><option value="I own a business">I own a business</option><option value="I'm employed by a company">I'm employed by a company</option><option value="sort of">Unclear answer</option></select></div>
         <div><label for="m-rev">Business revenue (USD)</label><input id="m-rev" inputmode="decimal" placeholder="e.g. 150000 or a form bracket" list="m-brackets" /></div>
         <div><label for="m-inc">Personal income (USD)</label><input id="m-inc" inputmode="decimal" placeholder="e.g. 150000 or a form bracket" list="m-brackets" /></div>
       </div>
@@ -71,7 +75,7 @@
 
     <h3 class="h4" style="margin-top:24px">Test cases (run live in this page)</h3>
     <p id="t-sum"></p>
-    <div class="tbl-scroll"><table class="rv" id="t-table"><thead><tr><th>Case</th><th>New rule: expected</th><th>Result</th><th></th><th>Form today</th></tr></thead><tbody></tbody></table></div>
+    <div class="tbl-scroll"><table class="rv" id="t-table"><thead><tr><th>Case</th><th>Expected</th><th>Result</th><th></th><th>Form today</th></tr></thead><tbody></tbody></table></div>
 
     <h2 class="h3">2. The application form: Dylan&rsquo;s Typeform VoghYG9q &ldquo;The Orders Of Kings (WE)&rdquo;</h2>
     <p>Created Dec 7, 2026, 0 responses so far. Read live by Viktor on Dec 8; this page models it from that read. (An earlier version of these notes used the older form HFwJlLZg; that&rsquo;s superseded.) Nothing was changed in the form.</p>
@@ -81,12 +85,13 @@
       <li><b>Income brackets (/yr):</b> Under $50K, $50K-$100K, $100K-$250K, $250K+.</li>
       <li><b>Endings today:</b> revenue $0-$100k &rarr; &ldquo;team will review&rdquo; screen. Otherwise income under $100K &rarr; the same review screen. Otherwise &rarr; booking (<code>orderofkings.org/book-webinar</code>).</li>
     </ul>
-    <p style="margin-top:14px"><b>Where today&rsquo;s form differs from the new rule</b> (the &ldquo;Form today&rdquo; column in the test table shows each case):</p>
+    <p style="margin-top:14px"><b>What has to change on the form when KingsOS goes live</b></p>
     <ol class="plain">
-      <li><b>Ownership isn&rsquo;t checked.</b> An employee who picks $100k+ revenue and $100K+ income reaches booking. Under the new rule they go to self-paced. This is the main gap.</li>
-      <li><b>The $100K edges overlap.</b> &ldquo;$0-$100k&rdquo; and &ldquo;$100k-$250k&rdquo; (and &ldquo;$50K-$100K&rdquo; / &ldquo;$100K-$250K&rdquo;) both include exactly $100K, so the $100K&ndash;$250K answers can&rsquo;t prove &ldquo;more than $100K&rdquo;. Today they go to booking. The strict mock treats them as &ldquo;ask again&rdquo;. Simplest fix: relabel the lower bracket &ldquo;$100K or less&rdquo; and the next one &ldquo;Over $100K&ndash;$250K&rdquo;, for both questions. Then the mock and the form agree with no extra step.</li>
-      <li><b>No period is defined</b> for either amount beyond &ldquo;/yr&rdquo; (e.g. last 12 months vs last calendar year vs expected this year). Not invented here.</li>
-      <li><b>Self-paced destination:</b> today non-qualifiers see the &ldquo;team will review&rdquo; screen. Where they should land instead (this KingsOS page, once approved) is still to decide.</li>
+      <li><b>The non-booking endings</b> (&ldquo;team will review&rdquo;) should send people to the KingsOS page instead. Ownership is not a condition, so the owner/employed answer doesn&rsquo;t need to be part of the routing.</li>
+      <li><b>Pending:</b> which ending mixed answers get (e.g. revenue $100K+ with income under $100K, or the reverse) depends on the rule Viktor is confirming with Charles. Today&rsquo;s form sends any under-$100K answer to the review screen.</li>
+      <li><b>Pending (boundary):</b> the $100K edges overlap in the labels (&ldquo;$0-$100k&rdquo; / &ldquo;$100k-$250k&rdquo;, &ldquo;$50K-$100K&rdquo; / &ldquo;$100K-$250K&rdquo;). Charles said &ldquo;over $100,000&rdquo;; relabelling the lower brackets &ldquo;Under $100K&rdquo; would settle it.</li>
+      <li><b>Open:</b> no period is defined for either amount beyond &ldquo;/yr&rdquo;. Not invented here.</li>
+      <li>Pass <code>first_name</code> to the KingsOS page in the redirect if you want the personal greeting (the page supports <code>?first_name=</code>).</li>
     </ol>
 
     <h2 class="h3">3. Asset status (every proposed resource)</h2>
@@ -112,8 +117,8 @@
       <li>Any firm January 2027 start/availability date.</li>
       <li>California event: include or not, and only then its terms.</li>
       <li>Family Analyzer scope, tithe definition, final tool names (Dan&rsquo;s p.8 &ldquo;still to decide&rdquo;, including seven vs ten vs twelve tools).</li>
-      <li>Application form VoghYG9q: add the ownership check to its endings, fix the $100K bracket edges, define the period for both amounts, and choose the self-paced destination (section 2).</li>
-      <li>Approval of the routing change itself and of where self-paced applicants land (the live flow is unchanged).</li>
+      <li>Application form VoghYG9q: switch the non-booking endings to the KingsOS page at launch, once the mixed-case rule is confirmed (section 2); define the period for both amounts.</li>
+      <li><b>Partly answered:</b> employed applicants may book, ownership isn&rsquo;t required, and under-$100K applicants go to KingsOS. <b>Still pending:</b> the mixed revenue/income case and the exact-$100K boundary. Live flow unchanged until launch.</li>
       <li>Final URL/domain, analytics and pixel plan for the live page (none loaded in preview).</li>
     </ol>
   </main>
@@ -122,7 +127,7 @@
   <script>
     (function () {
       var R = window.KingsOSRoute;
-      var LABEL = { harry: ['st-harry', 'Harry’s scheduler'], self_paced: ['st-self', 'KingsOS self-paced'], clarify: ['st-clar', 'Ask again (no scheduler)'] };
+      var LABEL = { booking: ['st-harry', 'Booking'], kingsos: ['st-self', 'KingsOS page'], pending: ['st-pend', 'Pending clarification'], clarify: ['st-clar', 'Ask again (no booking)'] };
       function badge(r) { var l = LABEL[r]; return '<span class="st ' + l[0] + '">' + l[1] + '</span>'; }
 
       // Datalist of live bracket labels
@@ -130,14 +135,14 @@
       R.REVENUE_LABELS.concat(R.INCOME_LABELS).forEach(function (k) { var o = document.createElement('option'); o.value = k; dl.appendChild(o); });
 
       // Interactive mock
-      var o = document.getElementById('m-owner'), rv = document.getElementById('m-rev'), ic = document.getElementById('m-inc'), out = document.getElementById('m-out');
+      var rv = document.getElementById('m-rev'), ic = document.getElementById('m-inc'), out = document.getElementById('m-out');
       function upd() {
-        var r = R.route({ owner: o.value || undefined, businessRevenue: rv.value || undefined, personalIncome: ic.value || undefined });
+        var r = R.route({ businessRevenue: rv.value || undefined, personalIncome: ic.value || undefined });
         out.innerHTML = '<b>' + badge(r.route) + '</b><p style="margin-top:8px">' + r.reason + '</p>' +
-          (r.route === 'harry' ? '<p class="muted small">In the live flow this would show Harry’s booking page. Not embedded in the preview.</p>' : '') +
+          (r.route === 'booking' ? '<p class="muted small">Live: orderofkings.org/book-webinar. Not embedded in the preview.</p>' : '') +
           '<p class="muted small" style="margin-top:8px">Form VoghYG9q today (brackets only): <b>' + (R.liveForm({ businessRevenue: rv.value, personalIncome: ic.value }) === 'booking' ? 'booking' : 'review screen') + '</b></p>';
       }
-      [o, rv, ic].forEach(function (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); });
+      [rv, ic].forEach(function (el) { el.addEventListener('input', upd); el.addEventListener('change', upd); });
       upd();
 
       // Test table
@@ -145,10 +150,10 @@
       res.forEach(function (x) {
         if (x.pass) pass++;
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + x.name + '</td><td>' + badge(x.expect) + '</td><td>' + badge(x.got) + '</td><td>' + (x.pass ? '<span class="st st-ok">Pass</span>' : '<span class="st st-todo">FAIL</span>') + '</td><td>' + (x.live ? (x.live === 'booking' ? '<span class="st st-harry">Booking</span>' : '<span class="st st-clar">Review screen</span>') + (((x.live === 'booking') !== (x.got === 'harry')) ? ' <b style="color:#fca5a5">differs</b>' : '') : '<span class="muted small">n/a</span>') + '</td>';
+        tr.innerHTML = '<td>' + x.name + '</td><td>' + badge(x.expect) + '</td><td>' + badge(x.got) + '</td><td>' + (x.pass ? '<span class="st st-ok">Pass</span>' : '<span class="st st-todo">FAIL</span>') + '</td><td>' + (x.live ? (x.live === 'booking' ? '<span class="st st-harry">Booking</span>' : '<span class="st st-clar">Review screen</span>') + (((x.live === 'booking') !== (x.got === 'booking')) ? ' <b style="color:#fca5a5">differs</b>' : '') : '<span class="muted small">n/a</span>') + '</td>';
         tb.appendChild(tr);
       });
-      document.getElementById('t-sum').innerHTML = '<b>' + pass + ' / ' + res.length + ' pass.</b> None of the non-qualifying cases reaches Harry’s scheduler. The last column shows what form VoghYG9q does today.';
+      document.getElementById('t-sum').innerHTML = '<b>' + pass + ' / ' + res.length + ' pass.</b> Only answers that are both $100K+ reach booking. Mixed and exact-$100K cases are marked pending, not decided. The last column shows what form VoghYG9q does today, for comparison.';
       document.documentElement.setAttribute('data-tests', pass === res.length ? 'pass' : 'fail');
 
       // Asset status
