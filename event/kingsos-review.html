@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- KingsOS review notes: PREVIEW ONLY (internal). Blocked on the production host, like kingsos.html. -->
+  <script>
+    (function () {
+      if (/^(www\.)?(event\.)?orderofkings\.org$/i.test(location.hostname)) {
+        document.documentElement.setAttribute('data-blocked', '1');
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.innerHTML = '<main class="ks-blocked" style="max-width:560px;margin:20vh auto;padding:0 24px;text-align:center;font:400 17px/1.6 sans-serif;color:#f8f8fa"><p>This page isn&rsquo;t available.</p></main>';
+        });
+      }
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>KingsOS preview · Review notes (internal)</title>
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="event.css" />
+  <link rel="stylesheet" href="kingsos.css" />
+  <style>
+    html[data-blocked] body > :not(.ks-blocked) { display: none; }
+    .rv-wrap { max-width: 980px; margin: 0 auto; padding: 96px 24px 80px; }
+    .rv-wrap h1 { margin-bottom: 8px; }
+    .rv-wrap h2 { margin: 48px 0 12px; font-size: 24px; }
+    .rv-wrap p, .rv-wrap li { color: var(--white-80); font-size: 15.5px; }
+    .rv-wrap ul.plain { padding-left: 20px; display: grid; gap: 6px; }
+    .rv-wrap code { font-size: 13px; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; color: var(--gold-light); }
+    table.rv { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+    table.rv th, table.rv td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--white-80); }
+    table.rv th { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .tbl-scroll { overflow-x: auto; }
+    .st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .st-todo { background: rgba(248,113,113,0.12); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); }
+    .st-ok { background: rgba(34,197,94,0.12); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .st-harry { background: rgba(212,180,131,0.14); color: var(--gold-light); border: 1px solid var(--gold-line); }
+    .st-self { background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+    .st-clar { background: rgba(250,204,21,0.10); color: #fde68a; border: 1px solid rgba(250,204,21,0.35); }
+    .st-pend { background: rgba(167,139,250,0.12); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.4); }
+    .mock { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+    .mock label { display: block; font-size: 13px; color: var(--white-80); margin-bottom: 6px; }
+    .mock select, .mock input { width: 100%; background: var(--deep); border: 1px solid var(--border); border-radius: 10px; color: var(--white); padding: 12px; font: 400 16px var(--font-body); }
+    .mock-out { margin-top: 16px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+    .mock-out b { font-size: 17px; }
+    @media (max-width: 640px) { .mock { grid-template-columns: 1fr; } .rv-wrap { padding-top: 80px; } }
+  </style>
+</head>
+<body data-page="kingsos">
+  <div class="pv-bar" role="note"><span><b>PREVIEW</b> · Internal review notes · Not public</span><a href="kingsos">Back to the offer page</a></div>
+
+  <main class="rv-wrap">
+    <span class="label">KingsOS · Review notes</span>
+    <h1 class="h2">Preview status, routing mock and launch blockers</h1>
+    <p>Everything here is for review. Nothing on this preview is linked from a live page or loads analytics/pixel. The buy buttons open the real Whop checkout.</p>
+
+    <h2 class="h3">1. Routing rule (mirrors the live form): <span class="st st-ok">settled</span></h2>
+    <p><b>Charles (via Viktor, Dec 8):</b> one number per applicant. The form now asks owners for business revenue only and employees for personal income only.</p>
+    <ul class="plain">
+      <li><b>Business owners:</b> revenue $0-$100k &rarr; KingsOS. $100k-$250k and up &rarr; booking.</li>
+      <li><b>Employees:</b> income Under $50K or $50K-$100K &rarr; KingsOS. $100K-$250K and up &rarr; booking. Ownership is not required to book.</li>
+      <li><b>KingsOS destination:</b> <code>https://event.orderofkings.org/kingsos</code> (exact path, per Charles). The form already sends people there.</li>
+      <li>Missing or unrecognised answers never reach booking. A typed amount of exactly $100,000 is marked pending (not possible on the form&rsquo;s brackets). Logic: <code>kingsos-route.js</code>.</li>
+    </ul>
+
+    <div class="card" style="margin-top:16px">
+      <h3 class="h4">Try it</h3>
+      <div class="mock">
+        <div><label for="m-type">Owner or employed</label><select id="m-type"><option value="owner">I own a business</option><option value="employee">I&rsquo;m employed by a company</option></select></div>
+        <div><label for="m-amt" id="m-amt-l">Business revenue (USD)</label><input id="m-amt" inputmode="decimal" placeholder="e.g. 150000 or a form bracket" list="m-brackets" /></div>
+      </div>
+      <datalist id="m-brackets"></datalist>
+      <div class="mock-out" id="m-out" aria-live="polite"></div>
+    </div>
+
+    <h3 class="h4" style="margin-top:24px">Test cases (run live in this page)</h3>
+    <p id="t-sum"></p>
+    <div class="tbl-scroll"><table class="rv" id="t-table"><thead><tr><th>Case</th><th>Expected</th><th>Result</th><th></th></tr></thead><tbody></tbody></table></div>
+
+    <h2 class="h3">2. The application form: Dylan&rsquo;s Typeform VoghYG9q &ldquo;The Orders Of Kings (WE)&rdquo;</h2>
+    <p>Created Dec 7, 2026, 0 responses so far. Read live by Viktor on Dec 8; this page models it from that read. (An earlier version of these notes used the older form HFwJlLZg; that&rsquo;s superseded.) Nothing was changed in the form.</p>
+    <ul class="plain">
+      <li><b>Routing (updated by Charles, Dec 8):</b> owners get the business-revenue question only; employees get the personal-income question only.</li>
+      <li><b>Revenue brackets (/yr):</b> $0-$100k, $100k-$250k, $250k-$1M, $1M-$3M, $3M-$10M, $10M-$25M, $25M+.</li>
+      <li><b>Income brackets (/yr):</b> Under $50K, $50K-$100K, $100K-$250K, $250K+.</li>
+      <li><b>Endings:</b> owner with revenue $0-$100k, or employee with income under $100K &rarr; <code>event.orderofkings.org/kingsos</code>. Everyone else &rarr; booking (<code>orderofkings.org/book-webinar</code>).</li>
+    </ul>
+    <p style="margin-top:14px"><b>Still open on the form</b></p>
+    <ol class="plain">
+      <li><b>Live now, page not shipped:</b> the form already redirects to <code>/kingsos</code>, which returns 404 in production until this page (or a holding page) is published.</li>
+      <li>No period is defined for either amount beyond &ldquo;/yr&rdquo;. Not invented here.</li>
+      <li>Pass <code>first_name</code> in the redirect if you want the personal greeting (the page supports <code>?first_name=</code>).</li>
+    </ol>
+
+    <h2 class="h3">3. Asset status (every proposed resource)</h2>
+    <p>Verified: Dan&rsquo;s framework PDF (KingsOS_12_Tools_Brief.pdf, Draft 2, SHA-256 matches the brief), its text extraction, and the implementation brief. Every resource below is a proposal.</p>
+    <div class="tbl-scroll"><table class="rv" id="assets"><thead><tr><th>Tool</th><th>Video</th><th>PDF</th><th>Workbook</th><th>Sheet / tool</th></tr></thead><tbody></tbody></table></div>
+    <p style="margin-top:10px">Also not verified: Family Analyzer (in design), testimonials (none supplied, none used), checkout, product terms, enrollment platform, California event arrangements.</p>
+
+    <h2 class="h3">4. Brand references used</h2>
+    <ul class="plain">
+      <li>Live pages: <code>event.orderofkings.org/</code> (registration) and <code>event.orderofkings.org/vip</code> (gold treatment).</li>
+      <li>Tokens, type and components: <code>event/event.css</code> (<code>:root</code> palette, Inter Tight / DM Sans / Syne, <code>.nav</code>, <code>.hero</code>, <code>.facts</code>, <code>.card</code>, <code>.checks</code>, <code>.order-card</code>, <code>.verse</code>, <code>.faq</code>, <code>.cta-band</code>, <code>.footer .disc</code>).</li>
+      <li>Gold: the existing VIP values only (<code>#d4b483</code>, <code>#ecd6a8</code>, <code>#a8844c</code>, flat VIP button <code>#d4b483</code> / hover <code>#e2c69a</code>, text <code>#121008</code>). The VIP offer-box treatment is reused for the price card.</li>
+      <li>Logo: <code>event/img/logo.png</code>. No photos of Dan used, to avoid anything looking like a lesson thumbnail.</li>
+    </ul>
+
+    <h2 class="h3">5. Launch blockers</h2>
+    <ol class="plain">
+      <li>Production/readiness plan for all teaching and resources (all &ldquo;to produce / not verified&rdquo;), and the public wording about it.</li>
+      <li>Access start date, platform, release schedule and access duration.</li>
+      <li>Whether any support or community access exists (none promised).</li>
+      <li><b>Answered (Charles, Dec 8):</b> checkout is Whop plan <code>plan_HIBrKgX4HvoPd</code> (product &ldquo;KingsOS&rdquo;, hidden, $7,000 one-time). Payment plans come from Whop&rsquo;s buy-now-pay-later options (Klarna, Affirm, Afterpay and others, by country). Still open: where buyers land after paying and how they get access.</li>
+      <li>Purchase agreement, refund/cancellation terms, offer-specific disclaimers and footer links.</li>
+      <li>Any firm January 2027 start/availability date.</li>
+      <li>California event: include or not, and only then its terms.</li>
+      <li>Family Analyzer scope, tithe definition, final tool names (Dan&rsquo;s p.8 &ldquo;still to decide&rdquo;, including seven vs ten vs twelve tools).</li>
+      <li><b>Urgent:</b> the form (VoghYG9q) already sends under-$100K applicants to <code>/kingsos</code>, which is a 404 in production. Needs Charles&rsquo;s go-ahead to publish this page (with blockers 1&ndash;8 handled or worded around) or a temporary holding page at the same path.</li>
+      <li><b>Answered:</b> routing rule settled (section 1). Owners by revenue, employees by income.</li>
+      <li>Final URL/domain, analytics and pixel plan for the live page (none loaded in preview).</li>
+    </ol>
+  </main>
+
+  <script src="kingsos-route.js"></script>
+  <script>
+    (function () {
+      var R = window.KingsOSRoute;
+      var LABEL = { booking: ['st-harry', 'Booking'], kingsos: ['st-self', 'KingsOS page'], pending: ['st-pend', 'Pending clarification'], clarify: ['st-clar', 'Ask again (no booking)'] };
+      function badge(r) { var l = LABEL[r]; return '<span class="st ' + l[0] + '">' + l[1] + '</span>'; }
+
+      // Datalist of live bracket labels
+      var dl = document.getElementById('m-brackets');
+      R.REVENUE_LABELS.concat(R.INCOME_LABELS).forEach(function (k) { var o = document.createElement('option'); o.value = k; dl.appendChild(o); });
+
+      // Interactive mock
+      var ty = document.getElementById('m-type'), amt = document.getElementById('m-amt'), lbl = document.getElementById('m-amt-l'), out = document.getElementById('m-out');
+      function upd() {
+        var own = ty.value === 'owner';
+        lbl.textContent = own ? 'Business revenue (USD)' : 'Personal income (USD)';
+        dl.innerHTML = ''; (own ? R.REVENUE_LABELS : R.INCOME_LABELS).forEach(function (k) { var o = document.createElement('option'); o.value = k; dl.appendChild(o); });
+        var inp = { applicantType: ty.value }; inp[own ? 'businessRevenue' : 'personalIncome'] = amt.value || undefined;
+        var r = R.route(inp);
+        out.innerHTML = '<b>' + badge(r.route) + '</b><p style="margin-top:8px">' + r.reason + '</p>' +
+          (r.route === 'booking' ? '<p class="muted small">Live: orderofkings.org/book-webinar. Not embedded in the preview.</p>' : '');
+      }
+      ty.addEventListener('change', upd); amt.addEventListener('input', upd); amt.addEventListener('change', upd);
+      upd();
+
+      // Test table
+      var res = R.runCases(), tb = document.querySelector('#t-table tbody'), pass = 0;
+      res.forEach(function (x) {
+        if (x.pass) pass++;
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + x.name + '</td><td>' + badge(x.expect) + '</td><td>' + badge(x.got) + '</td><td>' + (x.pass ? '<span class="st st-ok">Pass</span>' : '<span class="st st-todo">FAIL</span>') + '</td>';
+        tb.appendChild(tr);
+      });
+      document.getElementById('t-sum').innerHTML = '<b>' + pass + ' / ' + res.length + ' pass.</b> Owners are routed by revenue only, employees by income only. Missing or unrecognised answers never reach booking.';
+      document.documentElement.setAttribute('data-tests', pass === res.length ? 'pass' : 'fail');
+
+      // Asset status
+      var tools = ['01 The King','02 Time Redemption','03 Family','04 Vision','05 People','06 Leadership Development','07 Culture','08 Data','09 Financial Mastery','10 Process','11 Traction','12 Impact'];
+      var ab = document.querySelector('#assets tbody'), todo = '<span class="st st-todo">To produce / not verified</span>';
+      tools.forEach(function (t) { var tr = document.createElement('tr'); tr.innerHTML = '<td>' + t + '</td><td>' + todo + '</td><td>' + todo + '</td><td>' + todo + '</td><td>' + todo + '</td>'; ab.appendChild(tr); });
+    })();
+  </script>
+</body>
+</html>

@@ -23,3 +23,28 @@
   [headers.values]
     Content-Type = "text/calendar; charset=utf-8"
     Content-Disposition = "inline; filename=designed-backwards.ics"
+
+# KingsOS offer page (/kingsos): live, for applicants the form routes here. Not indexed by search engines.
+[[headers]]
+  for = "/kingsos*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Internal KingsOS review material stays in the repo but is never served.
+[[redirects]]
+  from = "/kingsos-review*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/kingsos-shots/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/kingsos-route.js"
+  to = "/404"
+  status = 404
+  force = true
