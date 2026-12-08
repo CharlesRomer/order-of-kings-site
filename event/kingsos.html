@@ -9,6 +9,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@600;700&display=swap" />
+    <script>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.people.toString()+" (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on addEventProperties get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m', {api_host: 'https://us.i.posthog.com',
+      // Never record personal details from URLs (?first_name= greeting, or any email/name/phone params)
+      before_send: function (ev) {
+        var clean = function (v) {
+          if (typeof v !== 'string' || v.indexOf('orderofkings.org') < 0) return v;
+          try { var u = new URL(v); u.hash = ''; ['email', 'name', 'phone', 'first_name', 'last_name'].forEach(function (k) { u.searchParams.delete(k); }); return u.toString(); }
+          catch (e) { return v.replace(/#.*$/, ''); }
+        };
+        ['properties', '$set', '$set_once'].forEach(function (k) { var o = ev && ev[k]; if (o) for (var p in o) o[p] = clean(o[p]); });
+        return ev;
+      }});
+    posthog.register({ funnel: 'kingsos' });
+    // Exclude your own visits: open any event page once with ?internal=1 in each browser/device (?internal=0 to undo)
+    (function(){ var q = new URLSearchParams(location.search).get('internal'); if (q === '1') { posthog.opt_out_capturing(); try { localStorage.setItem('ook_internal', '1'); } catch (e) {} } else if (q === '0') { posthog.opt_in_capturing(); try { localStorage.removeItem('ook_internal'); } catch (e) {} } })();
+  </script>
   <link rel="stylesheet" href="event.css" />
   <link rel="stylesheet" href="kingsos.css" />
 </head>
@@ -38,7 +55,7 @@
         </ul>
         <div class="ks-buy">
           <a href="#price" class="btn btn-primary btn-lg" data-ks-cta="hero">Get KingsOS</a>
-          <p>Self-paced · January 2027 · Open to every applicant</p>
+          <p>Self-paced · Access opens January 2027 · Open to every applicant</p>
         </div>
       </div>
       <div class="ks-hero-art">
@@ -123,13 +140,13 @@
         </article>
         <article class="tile tile-event">
           <div class="tile-art art-ticket" aria-hidden="true">
-            <div class="tk-main"><small>KingsOS · In person</small><b>California</b><span>Date and venue to be announced</span></div>
+            <div class="tk-main"><small>KingsOS · In person</small><b>California</b><span>Q1 2027 · date and venue to be announced</span></div>
             <div class="tk-stub"><small>Admit</small><b>1</b></div>
           </div>
           <div class="tile-event-copy">
             <span class="tile-flag">Included</span>
             <h3 class="h4">One in-person event in California</h3>
-            <p>The self-paced work comes with one chance to be in the room: a KingsOS event in California. The date and venue will be announced.</p>
+            <p>The self-paced work comes with one chance to be in the room: a KingsOS event in California in Q1 2027. The exact date and venue will be announced.</p>
           </div>
         </article>
         <article class="tile tile-rhythm">
@@ -374,7 +391,7 @@
             <li>Dan&rsquo;s operating system, all twelve tools</li>
             <li>Recorded video lessons, on your own schedule</li>
             <li>Workbooks, guides and templates for each tool</li>
-            <li>One in-person event in California</li>
+            <li>One in-person event in California, Q1 2027</li>
             <li>Works whether you run a business, lead inside one or are still building your own</li>
           </ul>
         </div>
@@ -388,7 +405,7 @@
     <div class="container">
       <div class="card ks-offer" id="price">
         <div class="ks-offer-top">
-          <span class="label" style="margin-bottom:0">KingsOS · January 2027</span>
+          <span class="label" style="margin-bottom:0">KingsOS · Access opens January 2027</span>
           <div class="ks-price">$7,000</div>
           <p class="muted small">One offer for applicants. No limit on places.</p>
         </div>
@@ -396,12 +413,14 @@
           <li><b>Recorded video lessons from Dan</b><span>on all 12 tools, watched on your own schedule</span></li>
           <li><b>12 workbooks</b><span>one guided exercise set per tool</span></li>
           <li><b>12 PDF field guides</b><span>the written version of each tool</span></li>
-          <li><b>1 in-person event</b><span>in California · date and venue to be announced</span></li>
+          <li><b>1 in-person event</b><span>in California, Q1 2027 · date and venue to be announced</span></li>
           <li><b>Google Sheets templates</b><span>ideal week, dashboard, Rocks, accountability chart and more</span></li>
           <li><b>The rhythm</b><span>daily, weekly, monthly, yearly reviews</span></li>
         </ul>
         <a href="https://whop.com/checkout/plan_HIBrKgX4HvoPd" class="btn btn-primary btn-block btn-lg" data-ks-cta="offer">Get KingsOS &mdash; $7,000</a>
+        <p class="ks-open"><b>Access opens in January 2027 at launch.</b> You enroll today; the operating system arrives in January.</p>
         <p class="ks-open"><b>Payment plans available.</b> Pay in full or spread it out at checkout with buy-now-pay-later options such as Klarna, Affirm or Afterpay, depending on your country. Secure checkout by Whop.</p>
+        <p class="ks-open"><b>5-day refund window.</b> Change your mind within 5 days of purchase and you can request a refund.</p>
       </div>
       <aside class="ks-ask" aria-labelledby="ks-ask-h">
         <div class="ks-ask-copy">
@@ -425,9 +444,10 @@
         <details><summary>How does self-paced work?</summary><p>For each tool you watch Dan&rsquo;s recorded video lesson, work through the workbook, fill in the template and add it to your rhythm. You move at your own pace.</p></details>
         <details><summary>Is there live coaching or access to Dan?</summary><p>No. KingsOS is self-paced training. The lessons are recorded. It doesn&rsquo;t include live calls, coaching or personal access to Dan, and it isn&rsquo;t the annual program&rsquo;s membership. The one live part is the in-person event in California.</p></details>
         <details><summary>Does it fit if I&rsquo;m employed, work solo or am still building a business?</summary><p>Yes. The personal and family tools apply to everyone. The business tools adapt: use them in the team you lead, map the seats you hold in your own business, or treat them as the plan for the business you&rsquo;re building.</p></details>
-        <details><summary>Is there an in-person event?</summary><p>Yes, one. KingsOS includes one in-person event in California. The date, venue and details will be sent to you by email once they&rsquo;re set.</p></details>
+        <details><summary>Is there an in-person event?</summary><p>Yes, one. KingsOS includes one in-person event in California in Q1 2027. The exact date, venue and details will be sent to you by email once they&rsquo;re set.</p></details>
         <details><summary>Are there payment plans?</summary><p>Yes. At checkout you can pay in full or choose a buy-now-pay-later option such as Klarna, Affirm or Afterpay. Which options you see depends on your country.</p></details>
-        <details><summary>When does it start?</summary><p>KingsOS opens in January 2027. After you enroll, you&rsquo;ll get your access details by email. Any questions before you join, including about refunds, email or text us using the details above and we&rsquo;ll answer them.</p></details>
+        <details><summary>When do I get access?</summary><p>Access to the operating system opens in January 2027, at launch. Right after you enroll, someone on our team will email you a confirmation, and your access details come by email at launch.</p></details>
+        <details><summary>Can I get a refund?</summary><p>Yes. You can request a refund within 5 days of purchase. Email <a href="mailto:admin@paragonteam.co?subject=KingsOS%20refund">admin@paragonteam.co</a> or text +1 (949) 978-7735.</p></details>
       </div>
     </div>
   </section>
@@ -461,6 +481,23 @@
         if (/^[\p{L}][\p{L}' .-]*$/u.test(n)) document.querySelectorAll('[data-first-name]').forEach(function (el) { el.textContent = ', ' + n; });
       } catch (e) {}
 
+
+      // PostHog: buy clicks, contact clicks, tools and FAQs opened (pageviews are automatic)
+      var cap = function (name, props) { try { window.posthog && posthog.capture(name, Object.assign({ event_name: 'kingsos' }, props || {})); } catch (e) {} };
+      document.querySelectorAll('[data-ks-cta]').forEach(function (a) {
+        a.addEventListener('click', function () { cap(/whop\.com/.test(a.href) ? 'kingsos_checkout_clicked' : 'kingsos_cta_clicked', { location: a.dataset.ksCta }); });
+      });
+      document.querySelectorAll('.ks-ask a, .ks-faq a[href^="mailto:"]').forEach(function (a) {
+        a.addEventListener('click', function () { cap('kingsos_contact_clicked', { channel: /^sms:/.test(a.getAttribute('href')) ? 'text' : 'email', location: a.closest('.ks-faq') ? 'faq' : 'questions_box' }); });
+      });
+      document.querySelectorAll('details.tool').forEach(function (d) {
+        d.addEventListener('toggle', function () { if (d.open) cap('kingsos_tool_opened', { tool: d.id }); });
+      });
+      document.querySelectorAll('.ks-faq details').forEach(function (d) {
+        d.addEventListener('toggle', function () { if (d.open) cap('kingsos_faq_opened', { question: d.querySelector('summary').textContent.trim().slice(0, 80) }); });
+      });
+      var priceSeen = false, pc = document.getElementById('price');
+      if (pc && 'IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (!priceSeen && es[0].isIntersecting) { priceSeen = true; cap('kingsos_price_viewed'); o.disconnect(); } }, { threshold: 0.15 }).observe(pc);
 
       // Wheel / hash links open that tool
       function openTool(id) {

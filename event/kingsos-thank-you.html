@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Thank you for joining KingsOS | Order of Kings</title>
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@600;700&display=swap" />
+    <script>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.people.toString()+" (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on addEventProperties get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m', {api_host: 'https://us.i.posthog.com',
+      // Never record personal details from URLs (?first_name= greeting, or any email/name/phone params)
+      before_send: function (ev) {
+        var clean = function (v) {
+          if (typeof v !== 'string' || v.indexOf('orderofkings.org') < 0) return v;
+          try { var u = new URL(v); u.hash = ''; ['email', 'name', 'phone', 'first_name', 'last_name'].forEach(function (k) { u.searchParams.delete(k); }); return u.toString(); }
+          catch (e) { return v.replace(/#.*$/, ''); }
+        };
+        ['properties', '$set', '$set_once'].forEach(function (k) { var o = ev && ev[k]; if (o) for (var p in o) o[p] = clean(o[p]); });
+        return ev;
+      }});
+    posthog.register({ funnel: 'kingsos' });
+    // Exclude your own visits: open any event page once with ?internal=1 in each browser/device (?internal=0 to undo)
+    (function(){ var q = new URLSearchParams(location.search).get('internal'); if (q === '1') { posthog.opt_out_capturing(); try { localStorage.setItem('ook_internal', '1'); } catch (e) {} } else if (q === '0') { posthog.opt_in_capturing(); try { localStorage.removeItem('ook_internal'); } catch (e) {} } })();
+  </script>
+  <link rel="stylesheet" href="event.css" />
+  <link rel="stylesheet" href="kingsos.css" />
+</head>
+<body data-page="kingsos">
+  <nav class="nav">
+    <div class="container">
+      <img src="img/logo.png" alt="Order of Kings" />
+      <span class="nav-meta">KingsOS · Self-paced</span>
+    </div>
+  </nav>
+
+  <main class="section ks-thanks">
+    <div class="container">
+      <div class="ks-ty">
+        <div class="ks-ty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <span class="label">KingsOS · You&rsquo;re in</span>
+        <h1 class="h2">Thank you for joining KingsOS.</h1>
+        <p class="lead">Someone from our team will send you a confirmation email shortly. Keep an eye on your inbox (and your spam folder, just in case).</p>
+
+        <ol class="ks-ty-steps">
+          <li><b>Today</b><span>A confirmation email from someone on our team.</span></li>
+          <li><b>January 2027</b><span>KingsOS launches. Your access to the operating system (the video lessons, workbooks, field guides and templates) arrives by email at launch.</span></li>
+          <li><b>Q1 2027</b><span>The in-person event in California. The exact date and venue will be sent to you by email.</span></li>
+        </ol>
+
+        <aside class="ks-ask" aria-labelledby="ks-ask-h">
+          <div class="ks-ask-copy">
+            <h2 class="h4" id="ks-ask-h">Questions?</h2>
+            <p>Email or text us and a real person on our team will get back to you.</p>
+          </div>
+          <div class="ks-ask-links">
+            <a class="ks-ask-btn" href="mailto:admin@paragonteam.co?subject=KingsOS%20question"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span><small>Email</small>admin@paragonteam.co</span></a>
+            <a class="ks-ask-btn" href="sms:+19499787735"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><span><small>Text</small>+1 (949) 978-7735</span></a>
+          </div>
+        </aside>
+        <p class="ks-ty-small">Changed your mind? You can request a refund within 5 days of purchase by emailing or texting us.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="img/logo.png" alt="Order of Kings" />
+      <p>© 2026 Order of Kings · Questions? <a href="mailto:support@orderofkings.org">support@orderofkings.org</a></p>
+      <p class="legal-links"><a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></p>
+      <div class="disc">
+        <p><strong>Earnings and results disclaimer.</strong> Order of Kings and Dan Romer make no promise or guarantee of income, earnings, business growth, savings, or any other financial, personal, marriage, family or spiritual result from KingsOS or any program offered. Your results depend on many factors, including your background, experience, effort, business, industry, market conditions and personal circumstances, and you may see no results at all. Every business carries risk, and any decision you make based on what you learn is your own responsibility.</p>
+        <p>Nothing in KingsOS is financial, investment, tax, legal, medical, psychological or counseling advice. Please speak with a qualified professional about your situation. Scripture and spiritual teaching are shared as encouragement and teaching, not as a promise of any particular financial or business outcome. Scripture quotations are from the King James Version.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // One purchase event per Whop receipt (the Whop redirect adds receipt/payment IDs); reloads don't count twice.
+      try {
+        var q = new URLSearchParams(location.search);
+        var id = q.get('receipt_id') || q.get('payment_id') || q.get('membership_id') || q.get('checkout_id') || '';
+        var props = { event_name: 'kingsos', has_receipt: !!id, whop_id: id || null };
+        var key = 'ook_kingsos_purchase_' + (id || 'none');
+        var seen = false; try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+        if (window.posthog) {
+          posthog.capture('kingsos_thank_you_viewed', props);
+          if (id && !seen) { posthog.capture('kingsos_purchase_completed', Object.assign({ value: 7000, currency: 'USD' }, props)); try { localStorage.setItem(key, '1'); } catch (e) {} }
+        }
+        document.querySelectorAll('.ks-ask a').forEach(function (a) {
+          a.addEventListener('click', function () { try { posthog.capture('kingsos_contact_clicked', { event_name: 'kingsos', channel: /^sms:/.test(a.getAttribute('href')) ? 'text' : 'email', location: 'thank_you' }); } catch (e) {} });
+        });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
