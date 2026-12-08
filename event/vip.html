@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
   <script>
+    // VIP phase fallback. The edge function (netlify/edge-functions/vip-phase.js) normally sets data-vip-phase from
+    // SERVER time and removes the other phases' blocks. If it didn't run, pick the phase from this device's clock so
+    // the CSS in event.css still hides the blocks that don't apply. Boundaries: 17:00Z Dec 8 and 16:45Z Dec 9 2026.
+    (function () {
+      var h = document.documentElement;
+      if (h.getAttribute('data-vip-phase')) return;
+      var t = Date.now();
+      h.setAttribute('data-vip-phase', t < Date.parse('2026-12-08T17:00:00Z') ? 'both' : t < Date.parse('2026-12-09T16:45:00Z') ? 'day2' : 'closed');
+      h.setAttribute('data-vip-phase-source', 'client');
+    })();
+  </script>
+  <script>
     // Revenue question mode (kill switch): 'popup' = one-tap pop-up right after a successful registration (default),
     // 'first' = on the registration form, 'post' = optional on /vip, 'off' = none.
     // Default below; the live value comes from the PostHog feature flag "revenue_question_mode" (event.js), cached here.
@@ -78,19 +90,23 @@
         <p class="rq-thanks" hidden>Thanks, got it.</p>
       </div>
       <div class="hero-head">
-        <h1 class="h1">Almost done&hellip; what <span class="accent">level of access</span> do you want?</h1>
-        <p class="lead">We're confirming your general admission registration now. An hour before each session goes live, Dan is opening a smaller room. Bring your business, your marriage and your walk with God, and get real time with him on it.</p>
+        <!--phase:both day2--><h1 class="h1" data-phase="both day2">Almost done&hellip; what <span class="accent">level of access</span> do you want?</h1><!--/phase-->
+        <!--phase:both--><p class="lead" data-phase="both">We're confirming your general admission registration now. An hour before each session goes live, Dan is opening a smaller room. Bring your business, your marriage and your walk with God, and get real time with him on it.</p><!--/phase-->
+        <!--phase:day2--><p class="lead" data-phase="day2">We're confirming your general admission registration now. Day 1's live VIP hour has already happened, but one is left: an hour with Dan in a smaller room before Day 2, <span data-fill="day2-short">Wed, Dec 9</span> at <span data-fill="vip-time">9 AM PT / 12 PM ET</span>. Bring your business, your marriage and your walk with God, and get real time with him on it.</p><!--/phase-->
+        <!--phase:closed--><h1 class="h1" data-phase="closed">You're registered. <span class="accent">See you on the call.</span></h1><!--/phase-->
+        <!--phase:closed--><p class="lead" data-phase="closed">The VIP upgrade has closed. Your free general admission seat is saved, and your join link comes by email.</p><!--/phase-->
       </div>
 
       <div class="hero-grid">
         <div>
           <div class="video" data-media="vipVslWistiaId">
             <div class="video-frame"><img src="img/dan-wide.jpg" alt="Dan Romer" /></div>
-            <div class="video-cap"><span><b>The VIP hour</b> · live with Dan Romer</span><span>Before Day 1 and Day 2</span></div>
+            <div class="video-cap"><span><b>The VIP hour</b> · live with Dan Romer</span><!--phase:both--><span data-phase="both">Before Day 1 and Day 2</span><!--/phase--><!--phase:day2 closed--><span data-phase="day2 closed">Before Day 2</span><!--/phase--></div>
           </div>
         </div>
         <div>
-          <div class="card highlight offer-box">
+          <!--phase:both-->
+          <div class="card highlight offer-box" data-phase="both">
             <span class="label" style="margin-bottom:0">VIP upgrade</span>
             <div class="t-price" data-fill="vip-price">$47</div>
             <p class="muted small">One payment. Both hours and the workbook.</p>
@@ -98,18 +114,43 @@
               <li>A live hour with Dan before Day 1, at <span data-fill="vip-time">9 AM PT / 12 PM ET</span></li>
               <li>A live hour with Dan before Day 2, same time</li>
               <li>Open Q&amp;A on your own situation</li>
-              <li>The Designed Backwards workbook</li>
+              <li>The Designed Backwards workbook, shared after the VIP session</li>
             </ul>
             <a href="#" class="btn btn-primary btn-block" data-vip-buy="box">Yes, add VIP for $47</a>
             <a href="confirmed" class="btn btn-decline btn-block" data-vip-decline>No thanks, continue with free general admission</a>
             <p class="decline-note">Your free seat is saved either way.</p>
           </div>
+          <!--/phase-->
+          <!--phase:day2-->
+          <div class="card highlight offer-box" data-phase="day2">
+            <span class="label" style="margin-bottom:0">VIP upgrade · Day 2</span>
+            <div class="t-price" data-fill="vip-price">$47</div>
+            <p class="muted small">One payment. The Day 2 live hour and the workbook.</p>
+            <ul class="checks">
+              <li>A live hour with Dan before Day 2, <span data-fill="day2-short">Wed, Dec 9</span> at <span data-fill="vip-time">9 AM PT / 12 PM ET</span></li>
+              <li>Open Q&amp;A on your own situation</li>
+              <li>The Designed Backwards workbook, shared after the VIP session</li>
+            </ul>
+            <p class="decline-note" style="margin-top:0">Day 1's live VIP hour has passed and isn't part of this offer.</p>
+            <a href="#" class="btn btn-primary btn-block" data-vip-buy="box">Yes, add the Day 2 VIP hour for $47</a>
+            <a href="confirmed" class="btn btn-decline btn-block" data-vip-decline>No thanks, continue with free general admission</a>
+            <p class="decline-note">Your free seat is saved either way. VIP closes Wed, Dec 9 at <span data-fill="vip-cutoff">8:45 AM PT / 11:45 AM ET</span>.</p>
+          </div>
+          <!--/phase-->
+          <!--phase:closed-->
+          <div class="card highlight offer-box" data-phase="closed">
+            <span class="label" style="margin-bottom:0">VIP upgrade</span>
+            <p style="margin:10px 0 18px">The VIP upgrade has closed. Nothing else to do: your free seat for the main sessions is saved.</p>
+            <a href="confirmed" class="btn btn-primary btn-block">Continue to your confirmation</a>
+          </div>
+          <!--/phase-->
         </div>
       </div>
     </div>
   </header>
 
-  <section class="section alt">
+  <!--phase:both-->
+  <section class="section alt" data-phase="both">
     <div class="container split">
       <div>
         <span class="label">Why Dan is doing this</span>
@@ -126,8 +167,29 @@
       </div>
     </div>
   </section>
+  <!--/phase-->
+  <!--phase:day2-->
+  <section class="section alt" data-phase="day2">
+    <div class="container split">
+      <div>
+        <span class="label">Why Dan is doing this</span>
+        <h2 class="h2">The framework is the same for every man. Your life isn't.</h2>
+        <div class="prose">
+          <p>On a live call with a few hundred men, Dan can teach the framework, but there's no room to slow down, take questions, and go deeper on how it applies to real life.</p>
+          <p>The VIP hour is a smaller room with Dan before the main session. You get live Q&amp;A, a workbook to map out your own next steps, and time to go further than the main room allows, so you walk into Day 2 already further along.</p>
+        </div>
+      </div>
+      <div class="faq" style="max-width:none">
+        <details open><summary>Is it the same content as the main session?</summary><p>No. The main session teaches the framework to everyone. The VIP hour goes deeper, with live Q&amp;A with Dan and a workbook to help you apply it to your own life.</p></details>
+        <details><summary>Do I need it to get value from the two days?</summary><p>No. The main sessions stand on their own. This is for the man who wants to go further.</p></details>
+        <details><summary>What about the Day 1 VIP hour?</summary><p>It ran live before Day 1 and has passed. The VIP upgrade now covers the live hour before Day 2 and the workbook.</p></details>
+      </div>
+    </div>
+  </section>
+  <!--/phase-->
 
-  <section class="cta-band">
+  <!--phase:both-->
+  <section class="cta-band" data-phase="both">
     <div class="container">
       <h2 class="h2">Add the VIP hours for <span data-fill="vip-price">$47</span></h2>
       <p class="lead">Two live hours with Dan and the workbook.</p>
@@ -135,6 +197,17 @@
       <a href="confirmed" class="btn btn-decline" data-vip-decline>No thanks, continue with free general admission</a>
     </div>
   </section>
+  <!--/phase-->
+  <!--phase:day2-->
+  <section class="cta-band" data-phase="day2">
+    <div class="container">
+      <h2 class="h2">Add the Day 2 VIP hour for <span data-fill="vip-price">$47</span></h2>
+      <p class="lead">The live hour with Dan before Day 2, and the workbook. Day 1's VIP hour has passed.</p>
+      <a href="#" class="btn btn-primary" data-vip-buy="bottom">Yes, add the Day 2 VIP hour for $47</a>
+      <a href="confirmed" class="btn btn-decline" data-vip-decline>No thanks, continue with free general admission</a>
+    </div>
+  </section>
+  <!--/phase-->
 
   <footer class="footer">
     <div class="container">

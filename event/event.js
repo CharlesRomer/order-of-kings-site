@@ -17,6 +17,10 @@ window.EVENT_CONFIG = {
   // https://event.orderofkings.org/confirmed?vip=1
   vipCheckoutUrl: 'https://whop.com/checkout/plan_5xcBNAqhnkyuj',
   vipPrice: 47,
+  // VIP lifecycle (Charles, Dec 8 2026). Must match netlify/edge-functions/vip-phase.js, which gates on server time.
+  // Before vipDay2OnlyAt: both live VIP hours + workbook. From then: Day 2 live hour + workbook only. From vipCloseAt: closed.
+  vipDay2OnlyAt: '2026-12-08T17:00:00Z', // Tue Dec 8, 9:00 AM PT (Day 1 VIP hour starts)
+  vipCloseAt: '2026-12-09T16:45:00Z',    // Wed Dec 9, 8:45 AM PT (final purchase cutoff)
 
   // Optional Wistia media IDs. Leave blank to show Dan's photo instead of a video.
   regVslWistiaId: 'poaqbg8ztn',      // 5–6 min registration-page VSL
@@ -53,6 +57,32 @@ window.EVENT_CONFIG = {
   const day2 = new Date(C.day2Start);
   const addMin = (d, m) => new Date(d.getTime() + m * 60000);
 
+  // ── VIP phase, on SERVER time ──
+  // The edge function stamps <html data-server-now="ms">; the offset from this device's clock is kept so boundary
+  // checks below use server time even if the device clock is wrong. Without the stamp, the device clock is used.
+  const vipCut1 = Date.parse(C.vipDay2OnlyAt), vipCut2 = Date.parse(C.vipCloseAt);
+  const htmlEl = document.documentElement;
+  const serverStamp = Number(htmlEl.dataset.serverNow);
+  const clockOffset = Number.isFinite(serverStamp) && serverStamp > 0 ? serverStamp - Date.now() : 0;
+  const serverNow = () => Date.now() + clockOffset;
+  const vipPhaseAt = t => (t < vipCut1 ? 'both' : t < vipCut2 ? 'day2' : 'closed');
+  const pagePhase = htmlEl.dataset.vipPhase || vipPhaseAt(serverNow());
+  window.ebVipPhase = { page: pagePhase, now: () => vipPhaseAt(serverNow()), source: htmlEl.dataset.vipPhaseSource || 'server' };
+  if (/^(vip|confirmed)$/.test(document.body.dataset.page)) {
+    // Reload at the next boundary so the server renders the new phase. Re-checked when the tab wakes up, since
+    // background timers can be delayed.
+    const recheck = () => {
+      if (vipPhaseAt(serverNow()) === pagePhase) return;
+      // Preview testing (?vip_now=…): carry the simulated clock forward instead of reloading the same instant.
+      const u = new URL(location.href);
+      if (u.searchParams.has('vip_now')) { u.searchParams.set('vip_now', new Date(serverNow()).toISOString()); location.replace(u.toString()); }
+      else location.reload();
+    };
+    const next = [vipCut1, vipCut2].find(t => t > serverNow());
+    if (next) setTimeout(recheck, Math.min(next - serverNow() + 1500, 2147483000));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); });
+  }
+
   // ── Date/time text ──
   const fmt = (d, opts, tz) => d.toLocaleString('en-US', Object.assign({ timeZone: tz }, opts));
   const timeShort = (d, tz) => fmt(d, { hour: 'numeric', minute: '2-digit' }, tz).replace(':00', '');
@@ -84,6 +114,7 @@ window.EVENT_CONFIG = {
     'local-time': `${timeShort(day1, localTz)} ${tzAbbr(day1)}`,
     'tz-name': sameAsPacific ? 'Pacific Time' : tzLong,
     'vip-price': `$${C.vipPrice}`,
+    'vip-cutoff': ptEt(new Date(vipCut2)),
     'support-email': C.supportEmail,
   };
   $$('[data-fill]').forEach(el => { const v = fills[el.dataset.fill]; if (v) el.textContent = v; });
@@ -543,7 +574,9 @@ window.EVENT_CONFIG = {
   $$('[data-vip-buy]').forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
-      track('vip_checkout_clicked', { location: a.dataset.vipBuy, $set: { db_vip_checkout_started: true, db_vip_checkout_started_at: new Date().toISOString() } });
+      // Phase changed since this page was rendered (or VIP closed): reload so the server shows the current offer.
+      if (vipPhaseAt(serverNow()) !== pagePhase || pagePhase === 'closed') { location.reload(); return; }
+      track('vip_checkout_clicked', { location: a.dataset.vipBuy, vip_phase: pagePhase, $set: { db_vip_checkout_started: true, db_vip_checkout_started_at: new Date().toISOString() } });
       if (!C.vipCheckoutUrl) { alert('VIP checkout link not set yet (EVENT_CONFIG.vipCheckoutUrl).'); return; }
       sendVipCheckoutStarted();
       const u = new URL(C.vipCheckoutUrl);
@@ -580,7 +613,7 @@ window.EVENT_CONFIG = {
     const skip = $('[data-rq-skip]', rqVip);
     if (skip) skip.addEventListener('click', () => { markDone('skipped'); track('revenue_skipped', { placement: 'vip' }); rqVip.hidden = true; });
   }
-  if (document.body.dataset.page === 'vip') track('vip_offer_viewed');
+  if (document.body.dataset.page === 'vip') track('vip_offer_viewed', { vip_phase: pagePhase });
 
   // ── Confirmation page ──
   if (document.body.dataset.page === 'confirmed') {
@@ -628,7 +661,11 @@ window.EVENT_CONFIG = {
     const g = $('[data-gcal="both"]');
     if (g) { g.href = gcal('Designed Backwards (live with Dan Romer)', day1, C.sessionMinutes); g.addEventListener('click', () => track('calendar_added', { kind: 'google', vip: false })); }
     const gv = $('[data-gcal="vip"]');
-    if (gv) { gv.href = gcal('Designed Backwards: VIP hour with Dan', addMin(day1, -C.vipMinutesBefore), C.vipMinutesBefore); gv.addEventListener('click', () => track('calendar_added', { kind: 'google', vip: true })); }
+    // From the 'day2' phase on, the VIP link adds only the Day 2 hour (no elapsed Day 1 hour).
+    const gcalOnce = (title, start, mins) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+      action: 'TEMPLATE', text: title, dates: `${f(start)}/${f(addMin(start, mins))}`, details: 'Live VIP hour with Dan Romer before Day 2. Your join link comes by email and text before we go live.\n\nhttps://event.orderofkings.org',
+    }).toString();
+    if (gv) { gv.href = pagePhase === 'both' ? gcal('Designed Backwards: VIP hour with Dan', addMin(day1, -C.vipMinutesBefore), C.vipMinutesBefore) : gcalOnce('Designed Backwards: VIP hour with Dan (Day 2)', addMin(day2, -C.vipMinutesBefore), C.vipMinutesBefore); gv.addEventListener('click', () => track('calendar_added', { kind: 'google', vip: true })); }
     // Apple / Outlook: hosted .ics files (served as text/calendar). VIP file also has the two VIP hours.
     const ics = $('[data-ics]');
     if (ics) {
