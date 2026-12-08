@@ -10,40 +10,51 @@
 <p>One moment…</p>
 <script>
 (function () {
+  var KEY  = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
+  var HOST = 'https://us.i.posthog.com';
   var DEST = 'https://qfnp9ak5e8v.typeform.com/to/VoghYG9q';
   var SLUG = 'application';
 
-  var p = new URLSearchParams(location.search);
-  var uid    = p.get('uid')          || null;
-  var source = p.get('utm_source')   || null;
-  var camp   = p.get('utm_campaign') || null;
-  var medium = p.get('utm_medium')   || null;
+  var q = new URLSearchParams(location.search);
+  var uid    = q.get('uid')          || null;
+  var source = q.get('utm_source')   || null;
+  var camp   = q.get('utm_campaign') || null;
+  var medium = q.get('utm_medium')   || null;
 
-  var gone = false;
-  function go() { if (!gone) { gone = true; location.href = DEST; } }
-  var timer = setTimeout(go, 500);
+  function getDistinctId() {
+    if (uid) return uid;
+    try {
+      var name = 'ph_' + KEY + '_posthog';
+      var m = document.cookie.match('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)');
+      if (m) return JSON.parse(decodeURIComponent(m[1])).distinct_id || null;
+    } catch (e) {}
+    return null;
+  }
 
-  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.people.toString()+" (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on addEventProperties get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  var distinctId = getDistinctId();
 
-  posthog.init('phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m', {
-    api_host: 'https://us.i.posthog.com',
-    cross_subdomain_cookie: true,
-    autocapture: false,
-    capture_pageview: false,
-    loaded: function (ph) {
-      if (uid) ph.identify(uid);
-      ph.capture('link_clicked', {
-        slug: SLUG,
-        destination: DEST,
-        source: source,
-        campaign: camp,
-        medium: medium,
-        uid: uid
-      }, { transport: 'sendBeacon' });
-      clearTimeout(timer);
-      go();
-    }
-  });
+  if (navigator.sendBeacon && distinctId) {
+    navigator.sendBeacon(
+      HOST + '/capture/',
+      JSON.stringify({
+        api_key: KEY,
+        event: 'link_clicked',
+        distinct_id: distinctId,
+        properties: {
+          slug: SLUG,
+          destination: DEST,
+          source: source,
+          campaign: camp,
+          medium: medium,
+          uid: uid,
+          $current_url: location.href
+        },
+        timestamp: new Date().toISOString()
+      })
+    );
+  }
+
+  location.href = DEST;
 })();
 </script>
 </body>
