@@ -426,6 +426,11 @@ window.EVENT_CONFIG = {
       data.timezone = rawTz || localTz;
       data.registered_at = new Date().toISOString();
       try { data.ph_id = window.posthog && posthog.get_distinct_id ? posthog.get_distinct_id() : ''; } catch (e) {}
+      // Stable source registration ID: made once per form + email and REUSED if this person submits again from this
+      // page (e.g. retry after an error), so the server can recognise the same registration. Saved in Netlify Forms too.
+      const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
+      if (!form.dataset.regId || form.dataset.regEmail !== data.email) { form.dataset.regId = 'reg_' + uid(); form.dataset.regEmail = data.email; }
+      data.registration_id = form.dataset.regId;
       // Meta: one shared event ID for the browser pixel + server (Conversions API) event, so Meta counts it once
       data.meta_event_id = 'reg_' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2));
       const ck = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
@@ -442,8 +447,13 @@ window.EVENT_CONFIG = {
       const ghl = fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null);
 
       const [b, g] = await Promise.all([backup, ghl]);
-      const savedBackup = !!(b && b.ok), sentToGhl = !!(g && g.status === 200);
-      if (!savedBackup && !sentToGhl) {
+      // register replies {state}: 'accepted' = GHL's webhook took it (HTTP-level, not proof of enrollment);
+      // 'unknown' / 'held' / 'no_webhook' (202) = recorded server-side, not re-sent automatically.
+      let regState = '';
+      try { regState = g ? ((await g.clone().json()).state || '') : ''; } catch (e) { regState = g && g.status === 200 ? 'accepted' : ''; }
+      const savedBackup = !!(b && b.ok), sentToGhl = !!(g && g.status === 200 && regState === 'accepted');
+      const recordedServerSide = !!(g && (g.status === 200 || g.status === 202));
+      if (!savedBackup && !recordedServerSide) {
         btn.disabled = false; btn.classList.remove('loading');
         err.textContent = "We couldn't save your seat. Please try again, or email " + C.supportEmail + '.';
         track('reg_failed');
@@ -463,13 +473,13 @@ window.EVENT_CONFIG = {
         });
       } catch (e) {}
       // If GHL didn't take it (after the function's retries), the lead is still in Netlify Forms. Flag it so it can be re-sent.
-      if (!sentToGhl) track('ghl_forward_failed', { email: data.email });
-      track('event_registered', { sms_consent: data.sms_consent === 'true', ghl: sentToGhl, utm_source: data.utm_source || null, utm_campaign: data.utm_campaign || null, revenue_bracket: data.revenue_bracket || null, qualified: data.revenue_bracket ? isQualified : null, rq_mode: rqMode });
+      if (!sentToGhl) track('ghl_forward_failed', { email: data.email, registration_id: data.registration_id, reg_state: regState || (g ? 'http_' + g.status : 'network') });
+      track('event_registered', { registration_id: data.registration_id, reg_state: regState || null, sms_consent: data.sms_consent === 'true', ghl: sentToGhl, utm_source: data.utm_source || null, utm_campaign: data.utm_campaign || null, revenue_bracket: data.revenue_bracket || null, qualified: data.revenue_bracket ? isQualified : null, rq_mode: rqMode });
       try { window.fbq && fbq('track', 'CompleteRegistration', Object.assign({ content_name: 'designed_backwards' }, data.revenue_bracket ? { revenue_bracket: data.revenue_bracket } : {}), { eventID: data.meta_event_id }); } catch (e) {}
       // $100K+ owners: a second, deduplicated signal Meta can optimise for (server copy is sent by the register function)
       if (isQualified) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: data.revenue_bracket }, { eventID: 'q' + data.meta_event_id }); } catch (e) {} }
 
-      const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now(), mid: data.meta_event_id, rb: data.revenue_bracket || '' };
+      const regInfo = { first_name: data.first_name, last_name: data.last_name, email: data.email, phone: data.phone, at: Date.now(), mid: data.meta_event_id, rid: data.registration_id, rb: data.revenue_bracket || '' };
       saveReg(regInfo);
       window.__ebRegistered = true; // lets analytics.js tell a successful exit from an abandoned form
       // 'popup' mode: the registration above is already complete (GHL, CAPI, pixel, PostHog). Now ask the one-tap
@@ -495,7 +505,7 @@ window.EVENT_CONFIG = {
         try { sessionStorage.setItem('revenue_bracket', val); } catch (e) {}
         if (qualified) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: val }, { eventID: 'q' + data.meta_event_id }); } catch (e) {} }
         // Same separate-answer path as 'post' mode: GHL (event: revenue_selected) + server QualifiedRegistration
-        const body = JSON.stringify({ event: 'revenue_selected', email: data.email, first_name: data.first_name, last_name: data.last_name, phone: data.phone,
+        const body = JSON.stringify({ event: 'revenue_selected', registration_id: data.registration_id, email: data.email, first_name: data.first_name, last_name: data.last_name, phone: data.phone,
           revenue_bracket: val, qualified, placement: 'popup', meta_event_id: data.meta_event_id, fbp: data.fbp, fbc: data.fbc, internal: data.internal, page: data.page });
         try { fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch (e) {}
         goVip(window.fbq ? 450 : 150); // brief pause so the pixel request and the tick can show; well under 1s
@@ -540,7 +550,7 @@ window.EVENT_CONFIG = {
     if (!r.email) { try { const l = JSON.parse(localStorage.getItem('eb_reg') || '{}'); if (l.at && Date.now() - l.at < 3 * 864e5) r = l; } catch (e) {} }
     const qs = new URLSearchParams(location.search); // legacy links (?name=&email=)
     if (!r.email && qs.get('email')) r = { first_name: qs.get('name') || '', email: qs.get('email') };
-    r = { first_name: r.first_name || '', last_name: r.last_name || '', email: (r.email || '').trim().toLowerCase(), phone: r.phone || '', at: r.at || Date.now(), mid: r.mid || '', rb: r.rb || '' };
+    r = { first_name: r.first_name || '', last_name: r.last_name || '', email: (r.email || '').trim().toLowerCase(), phone: r.phone || '', at: r.at || Date.now(), mid: r.mid || '', rid: r.rid || '', rb: r.rb || '' };
     if (r.email) saveReg(r);
     // Clean the address bar: drop the #fragment and any legacy personal query params
     if (m || qs.has('email') || qs.has('name')) {
@@ -603,7 +613,7 @@ window.EVENT_CONFIG = {
       reg.rb = val; saveReg(reg);
       let internal = false; try { internal = localStorage.getItem('ook_internal') === '1'; } catch (e) {}
       const ck = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
-      const body = JSON.stringify({ event: 'revenue_selected', email: reg.email, first_name: reg.first_name, last_name: reg.last_name, phone: reg.phone,
+      const body = JSON.stringify({ event: 'revenue_selected', registration_id: reg.rid || undefined, email: reg.email, first_name: reg.first_name, last_name: reg.last_name, phone: reg.phone,
         revenue_bracket: val, qualified, placement: 'vip', meta_event_id: reg.mid, fbp: ck('_fbp'), fbc: ck('_fbc'), internal, page: location.origin + location.pathname });
       fetch('/.netlify/functions/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
       if (qualified && reg.mid) { try { window.fbq && fbq('trackCustom', 'QualifiedRegistration', { content_name: 'designed_backwards', revenue_bracket: val }, { eventID: 'q' + reg.mid }); } catch (e) {} }
