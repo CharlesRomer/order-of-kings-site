@@ -62,6 +62,7 @@
 #ookd .availability-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:12px 0 8px}
 #ookd .availability-slot{height:7px;border-radius:999px;background:rgba(248,248,250,.1)}
 #ookd .availability-slot.is-open{background:var(--blue-l);box-shadow:0 0 8px rgba(59,130,246,.28)}
+#ookd .availability-slot.is-gone{background:#ef4444;box-shadow:0 0 9px rgba(239,68,68,.62)}
 #ookd #testimonials-preview{padding:64px clamp(22px,5vw,72px) 16px;border-top:1px solid var(--border);background:#09090d}
 #ookd .ty-testimonials{max-width:1280px;margin:0 auto}
 #ookd .ty-testi-group{margin-bottom:64px;padding-top:48px;border-top:1px solid var(--border)}
@@ -391,7 +392,7 @@
     grid.innerHTML = '';
     for (var i = 0; i < total; i += 1) {
       var slot = document.createElement('span');
-      slot.className = 'availability-slot' + (i < available ? ' is-open' : '');
+      slot.className = 'availability-slot ' + (i < available ? 'is-open' : 'is-gone');
       grid.appendChild(slot);
     }
 
