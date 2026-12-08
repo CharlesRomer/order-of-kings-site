@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order of Kings — Hold Your Spot</title>
   <meta name="description" content="Hold your spot in the Order of Kings before your scheduled call." />
+  <script src="https://fast.wistia.com/player.js" async></script>
   <style>
     html, body { margin: 0; min-height: 100%; background: #060608; }
   </style>
@@ -32,6 +33,8 @@
 #ookd .steps .done{color:#4ade80}#ookd .steps .now{background:var(--blue);color:#fff;border-color:var(--blue)}
 #ookd .hero p.lead{margin:18px 0 28px}
 #ookd .btn{display:block;width:100%;max-width:420px;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font:700 18px var(--ft);padding:18px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(37,99,235,.35)}
+#ookd .btn-kicker{display:block;margin-bottom:2px;font:700 10px var(--fu);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+#ookd .btn-main{display:block}
 #ookd .under{color:var(--w40);font-size:14px;margin-top:12px}
 #ookd .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
 #ookd .grid3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px}
@@ -50,9 +53,36 @@
 #ookd .booked .bb{color:var(--white);font-size:17px}
 #ookd .qs{cursor:default}
 #ookd .hero p.lead{margin:18px 0 20px}
-#ookd .pts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
-#ookd .pts div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(74,222,128,.35);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600;color:var(--white)}
-#ookd .pts svg{flex:none}
+#ookd .pts{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+#ookd .pts div{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid rgba(74,222,128,.3);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--white)}
+#ookd .pts svg{flex:none;width:13px;height:13px}
+#ookd .availability{margin:22px 0 4px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+#ookd .availability-label{font:700 10px var(--fu);letter-spacing:.16em;text-transform:uppercase;color:var(--blue-l);margin-bottom:5px}
+#ookd .availability-count{font:700 23px/1.15 var(--ft);color:var(--white)}
+#ookd .availability-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:12px 0 8px}
+#ookd .availability-slot{height:7px;border-radius:999px;background:rgba(248,248,250,.1)}
+#ookd .availability-slot.is-open{background:var(--blue-l);box-shadow:0 0 8px rgba(59,130,246,.28)}
+#ookd #testimonials-preview{padding:64px clamp(22px,5vw,72px) 16px;border-top:1px solid var(--border);background:#09090d}
+#ookd .ty-testimonials{max-width:1280px;margin:0 auto}
+#ookd .ty-testi-group{margin-bottom:64px;padding-top:48px;border-top:1px solid var(--border)}
+#ookd .ty-testi-group:first-of-type{border-top:0;padding-top:0}
+#ookd .ty-testi-group-title{font:700 clamp(28px,4vw,40px)/1.1 var(--ft);letter-spacing:-.02em;color:var(--white);margin-bottom:28px}
+#ookd .ty-testi-group-title em{font-style:italic;color:var(--blue-l)}
+#ookd .ty-testi-row1,#ookd .ty-testi-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ookd .ty-testi-row2-wrap{position:relative;margin-top:12px}
+#ookd .ty-testi-row2.is-collapsed{max-height:160px;overflow:hidden}
+#ookd .ty-row2-fade{position:absolute;inset:auto 0 0;height:130px;background:linear-gradient(to bottom,transparent,#09090d);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;pointer-events:none}
+#ookd .ty-row2-fade.is-hidden{display:none}
+#ookd .ty-see-more-btn{pointer-events:all;display:inline-flex;align-items:center;gap:6px;background:rgba(248,248,250,.07);border:1px solid rgba(248,248,250,.14);border-radius:999px;padding:6px 16px;font:700 10px var(--fu);letter-spacing:.1em;text-transform:uppercase;color:rgba(248,248,250,.8);cursor:pointer;transition:background .2s,border-color .2s;backdrop-filter:blur(8px)}
+#ookd .ty-see-more-btn:hover{background:rgba(248,248,250,.12);border-color:rgba(248,248,250,.22)}
+#ookd .ty-see-more-icon{transition:transform .3s;flex-shrink:0}
+#ookd .ty-see-more-btn.is-expanded .ty-see-more-icon{transform:rotate(180deg)}
+#ookd .ty-testi-card{display:flex;align-items:center;gap:24px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:24px 24px 24px 28px}
+#ookd .ty-testi-quote{flex:1;font:400 18px/1.5 var(--fb);color:rgba(255,255,255,.88)}
+#ookd .ty-testi-quote u{text-decoration-color:rgba(255,255,255,.35);text-decoration-thickness:1px;text-underline-offset:3px}
+#ookd .ty-testi-card wistia-player{display:block;width:40%;flex-shrink:0;border-radius:8px;overflow:hidden}
+@media(max-width:1100px){#ookd .ty-testi-row1,#ookd .ty-testi-row2{grid-template-columns:1fr}}
+@media(max-width:640px){#ookd #testimonials-preview{padding:48px 20px 8px}#ookd .ty-testi-card{flex-direction:column;padding:18px;gap:14px}#ookd .ty-testi-card wistia-player{width:100%}#ookd .ty-testi-quote{font-size:16px}#ookd .ty-testi-group-title{font-size:24px}#ookd .ty-testi-group{margin-bottom:44px;padding-top:36px}}
 </style>
 <div id="ookd">
 <div class="hero"><div class="wrap">
@@ -62,9 +92,14 @@
 </div>
 <span class="label">Before your call</span>
 <div class="h1">We're only taking <span style="color:var(--blue-l)">20 members</span> into the Order of Kings.</div>
+<div class="availability" id="availability" aria-label="17 of 20 spots open">
+<div class="availability-label">Program Availability</div>
+<div class="availability-count" id="availability-count">17 of 20 spots open</div>
+<div class="availability-grid" id="availability-grid" aria-hidden="true"></div>
+</div>
 <p class="lead">Spots can fill before your call comes up. If you want to be sure one is still there when we talk, leave a $500 deposit and we'll hold a spot for you.</p>
-<div class="pts"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Optional</span></div><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Comes off your tuition if you join</span></div><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Fully refunded if you don't</span></div></div>
-<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P">Hold my spot for $500 →</a>
+<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P"><span class="btn-kicker">Optional deposit</span><span class="btn-main">Hold my spot for $500 →</span></a>
+<div class="pts"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Comes off your tuition if you join</span></div><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg><span>Fully refunded if you don't</span></div></div>
 </div></div>
 <div class="sec"><div class="wrap">
 <span class="label">How the deposit works</span>
@@ -100,13 +135,286 @@
 <div class="q"><div class="qs">I need to move my call.</div><p>Use the reschedule link in your confirmation email. If you left a deposit, your spot stays held.</p></div>
 <div class="q"><div class="qs">I already paid.</div><p>You're set. Your spot is held. Show up on time and the team will take it from there.</p></div>
 </div></div>
++<!-- TESTIMONIALS -->
++<div id="testimonials-preview">
+
+      <div class="ty-testimonials">
+
+        <!-- ══════════════════════════════════════
+             GROUP 1 — Does This Actually Work?
+             avg score 6.9 — leads with results
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Does the Order of Kings <em>Actually</em> Work?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"Six figures in my business, <u>not even five hours after the event</u>."</div>
+              <wistia-player player-color="#000000" media-id="o2gk66dxmg"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"Within the <u>first six weeks</u>, I saw value <u>instantly</u> — it was pretty dramatic."</div>
+              <wistia-player player-color="#000000" media-id="9h9jds12u0"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"I had just gone through a chaotic business transition. Once I joined Order of Kings, <u>things started to align</u>."</div>
+                <wistia-player player-color="#000000" media-id="izibq5m2yc"></wistia-player>
+              </div>
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"Promises God spoke to me <u>eight years ago</u> are coming into fruition."</div>
+                <wistia-player player-color="#000000" media-id="duc91le606"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             GROUP 2 — Why Is Dan Different?
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Why Is <em>Dan</em> Different?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"He wasn't just giving Kingdom principles — he was applying them. He has his <u>house in order</u>."</div>
+              <wistia-player player-color="#000000" media-id="on58b5th1x"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"I've spent <u>hundreds of thousands</u> on coaching. The consistent problem: their own house was not in order."</div>
+              <wistia-player player-color="#000000" media-id="nndvav2nwa"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"He's <u>not unreachable</u>. I can relate to everything he said."</div>
+                <wistia-player player-color="#000000" media-id="6yuiurxru4"></wistia-player>
+              </div>
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"Get to know Dan, and get to know him <u>well</u>. You're going to be blessed."</div>
+                <wistia-player player-color="#000000" media-id="oderei1fh7"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             GROUP 3 — Will This Help My Family Too?
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Will This Help My <em>Marriage and Family</em> Too?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"It's improved my relationship with my <u>kids and my wife</u>."</div>
+              <wistia-player player-color="#000000" media-id="86v4ry38gf"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"I'm so grateful to have somebody who's so <u>deep in the spirit</u>, but also so <u>successful in business</u>."</div>
+              <wistia-player player-color="#000000" media-id="mbo9tjni9r"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"The mindset of people who are <u>strong in the Kingdom but also successful in business</u> — it's changed my life."</div>
+                <wistia-player player-color="#000000" media-id="pgnjlewl9t"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             GROUP 4 — Can I Trust This Will Work?
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Can I <em>Trust</em> This Will Work?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"If you're praying but don't have the right structures, God doesn't want to give you a blessing that's going to <u>break you</u>."</div>
+              <wistia-player player-color="#000000" media-id="5jl1h1gto1"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"Being surrounded with <u>billionaires, 8 and 9-figure entrepreneurs</u> gave me perspective I didn't even know to pray for."</div>
+              <wistia-player player-color="#000000" media-id="skj48de494"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"You shall know them by their <u>fruit</u> — and the fruit Dan has produced within his own family says everything."</div>
+                <wistia-player player-color="#000000" media-id="mk1njh7a2y"></wistia-player>
+              </div>
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"It is an <u>absolute no-brainer</u>. I wish I would have found Dan sooner."</div>
+                <wistia-player player-color="#000000" media-id="lg8nm9jr2g"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             GROUP 5 — Why Does Being in the Room Matter?
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Why Does Being <em>in the Room</em> Matter?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"When you're sitting at <u>higher tables</u>, it completely changes your perspective."</div>
+              <wistia-player player-color="#000000" media-id="l27h1nfuqi"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"You can find business tactics online. But for the <u>life principles of building a real kingdom business</u> — being here in person is completely different."</div>
+              <wistia-player player-color="#000000" media-id="uzlkxn5lk0"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"Life is going to grind you anyway. You might as well be <u>surrounded by people going through the same process</u>."</div>
+                <wistia-player player-color="#000000" media-id="epw88bncdz"></wistia-player>
+              </div>
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"Be here for the <u>moments in between</u> — the coffee break, breakfast. That's where the big connections happen."</div>
+                <wistia-player player-color="#000000" media-id="9xypb4sglb"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             GROUP 6 — Can I Be Profitable AND Put God First?
+        ═══════════════════════════════════════ -->
+        <div class="ty-testi-group">
+          <h3 class="ty-testi-group-title">Can I Be Profitable <em>and</em> Put God First?</h3>
+
+          <div class="ty-testi-row1">
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"When you know there are people who can <u>support you through the hard seasons</u>, then you know you're in the right crowds."</div>
+              <wistia-player player-color="#000000" media-id="es03h5zyqb"></wistia-player>
+            </div>
+            <div class="ty-testi-card">
+              <div class="ty-testi-quote">"A <u>kingdom-first mindset</u>, but still profitable and highly effective."</div>
+              <wistia-player player-color="#000000" media-id="jwpuou5pjg"></wistia-player>
+            </div>
+          </div>
+
+          <div class="ty-testi-row2-wrap">
+            <div class="ty-testi-row2 is-collapsed">
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"Money is a <u>secondary thing</u> that comes with grace."</div>
+                <wistia-player player-color="#000000" media-id="y76aih7mru"></wistia-player>
+              </div>
+              <div class="ty-testi-card">
+                <div class="ty-testi-quote">"There is a way to run a business <u>profitably</u> and to be in line with God's will."</div>
+                <wistia-player player-color="#000000" media-id="77wgehcy1u"></wistia-player>
+              </div>
+            </div>
+            <div class="ty-row2-fade">
+              <button class="ty-see-more-btn" onclick="toggleTestiGroup(this)">
+                <span class="ty-see-more-label">See more</span>
+                <svg class="ty-see-more-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
 <div class="sec final"><div class="wrap">
 <div class="h2">Want us to hold your spot?</div>
 <p class="lead">Leave the $500 deposit and one of the 20 spots is yours until your call.</p>
-<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P">Hold my spot for $500 →</a>
+<a class="btn" href="https://whop.com/checkout/plan_NSlCZ0Q4I7x8P"><span class="btn-kicker">Optional deposit</span><span class="btn-main">Hold my spot for $500 →</span></a>
 </div></div>
 <div class="foot">Order of Kings (Goshen Tribe)</div>
 </div>
+<script>
+(function () {
+  var total = 20;
+  var initiallyUnavailable = 3;
+  var minimumAvailable = 3;
+  var windowStarts = Date.parse('2026-12-08T00:00:00-08:00');
+  var windowEnds = Date.parse('2026-12-13T00:00:00-08:00');
+  var block = document.getElementById('availability');
+  var grid = document.getElementById('availability-grid');
+  var count = document.getElementById('availability-count');
+
+  function updateAvailability() {
+    var now = Date.now();
+    var scheduledWithdrawals = total - initiallyUnavailable - minimumAvailable;
+    var progress = Math.max(0, Math.min(1, (now - windowStarts) / (windowEnds - windowStarts)));
+    var unavailable = initiallyUnavailable + Math.floor(progress * scheduledWithdrawals);
+    if (now >= windowEnds) unavailable = total - minimumAvailable;
+    var available = total - unavailable;
+
+    grid.innerHTML = '';
+    for (var i = 0; i < total; i += 1) {
+      var slot = document.createElement('span');
+      slot.className = 'availability-slot' + (i < available ? ' is-open' : '');
+      grid.appendChild(slot);
+    }
+
+    count.textContent = available + ' of ' + total + ' spots open';
+    block.setAttribute('aria-label', available + ' of ' + total + ' spots open');
+  }
+
+  updateAvailability();
+  window.setInterval(updateAvailability, 60000);
+})();
+
+function toggleTestiGroup(button) {
+  var wrap = button.closest('.ty-testi-row2-wrap');
+  var row = wrap.querySelector('.ty-testi-row2');
+  var fade = wrap.querySelector('.ty-row2-fade');
+  var label = button.querySelector('.ty-see-more-label');
+  var isCollapsed = row.classList.contains('is-collapsed');
+  row.classList.toggle('is-collapsed');
+  fade.classList.toggle('is-hidden');
+  button.classList.toggle('is-expanded');
+  label.textContent = isCollapsed ? 'See less' : 'See more';
+}
+</script>
 </body>
 </html>
 
