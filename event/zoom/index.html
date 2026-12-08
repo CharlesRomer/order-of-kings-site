@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Redirecting…</title>
+<style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fff;color:#888}</style>
+</head>
+<body>
+<p>One moment…</p>
+<script>
+(function () {
+  var DEST = 'https://zoom.us/j/84605361596';
+  var SLUG = 'zoom';
+
+  var p = new URLSearchParams(location.search);
+  var uid    = p.get('uid')          || null;
+  var source = p.get('utm_source')   || null;
+  var camp   = p.get('utm_campaign') || null;
+  var medium = p.get('utm_medium')   || null;
+
+  var gone = false;
+  function go() { if (!gone) { gone = true; location.href = DEST; } }
+  var timer = setTimeout(go, 500);
+
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.people.toString()+" (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on addEventProperties get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+  posthog.init('phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m', {
+    api_host: 'https://us.i.posthog.com',
+    cross_subdomain_cookie: true,
+    autocapture: false,
+    capture_pageview: false,
+    loaded: function (ph) {
+      if (uid) ph.identify(uid);
+      ph.capture('link_clicked', {
+        slug: SLUG,
+        destination: DEST,
+        source: source,
+        campaign: camp,
+        medium: medium,
+        uid: uid
+      }, { transport: 'sendBeacon' });
+      clearTimeout(timer);
+      go();
+    }
+  });
+})();
+</script>
+</body>
+</html>
