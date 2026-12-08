@@ -23,3 +23,9 @@
   [headers.values]
     Content-Type = "text/calendar; charset=utf-8"
     Content-Disposition = "inline; filename=designed-backwards.ics"
+
+# KingsOS offer PREVIEW pages: never indexed (the pages also block themselves on the production host)
+[[headers]]
+  for = "/kingsos*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

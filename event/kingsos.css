@@ -1,0 +1,165 @@
+/* =====================================================
+   KingsOS offer page (PREVIEW). Loaded after event.css and scoped to [data-page="kingsos"].
+   Brand: event.css tokens, type and components, unchanged.
+   Gold: the exact values from the approved VIP treatment in event.css
+   ("VIP page: champagne-gold accents" block and the flat gold VIP button). No new gold hex values.
+   ===================================================== */
+[data-page="kingsos"] {
+  --gold: #d4b483; --gold-light: #ecd6a8; --gold-deep: #a8844c;
+  --gold-dim: rgba(212,180,131,0.10); --gold-line: rgba(212,180,131,0.38);
+  --gold-btn-hover: #e2c69a; --gold-btn-text: #121008;
+}
+
+/* Preview banner + review notes (not part of the customer design) */
+.pv-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 7px 16px; background: #3a0d0d; border-bottom: 1px solid rgba(248,113,113,0.45); font: 600 12.5px/1.4 var(--font-body); color: #fecaca; text-align: center; }
+.pv-bar b { color: #fff; letter-spacing: 0.08em; }
+.pv-bar a, .pv-bar button { display: inline-flex; align-items: center; min-height: 36px; color: #fff; font: inherit; background: none; border: 1px solid rgba(254,202,202,0.45); border-radius: 999px; padding: 4px 12px; cursor: pointer; text-decoration: none; }
+.pv-bar a:hover, .pv-bar button:hover { background: rgba(255,255,255,0.08); }
+[data-page="kingsos"] .nav { top: var(--pv-h, 37px); }
+[data-page="kingsos"] .hero { padding-top: calc(var(--pv-h, 50px) + 112px); }
+.rv-note { margin: 14px 0; padding: 12px 14px; border: 1px dashed rgba(248,113,113,0.6); border-radius: 10px; background: rgba(127,29,29,0.18); font: 500 13.5px/1.5 var(--font-body); color: #fecaca; text-align: left; }
+.rv-note::before { content: 'Review note · '; font-weight: 700; color: #fff; }
+.rv-note b { color: #fff; }
+.rv-hidden .rv-note { display: none; }
+
+/* Type + accents */
+[data-page="kingsos"] .label { color: var(--gold); }
+[data-page="kingsos"] .accent { color: var(--gold); }
+[data-page="kingsos"] .hero {
+  background:
+    radial-gradient(760px 420px at 50% -8%, rgba(212,180,131,0.16), transparent 70%),
+    radial-gradient(1100px 600px at 50% 0%, rgba(37,99,235,0.08), transparent 70%),
+    var(--black);
+}
+[data-page="kingsos"] .hero-head { max-width: 900px; margin-bottom: 36px; }
+.ks-offer-line { margin-top: 22px; font-family: var(--font-ui); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); }
+.ks-cta { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ks-cta small { font-size: 13px; color: var(--white-60); }
+
+/* Gold button (same as the VIP flat gold button) */
+[data-page="kingsos"] .btn-primary,
+[data-page="kingsos"] .btn-primary:hover { background: var(--gold); color: var(--gold-btn-text); box-shadow: none; transform: none; font-weight: 700; letter-spacing: 0.02em; }
+[data-page="kingsos"] .btn-primary:hover { background: var(--gold-btn-hover); }
+[data-page="kingsos"] .btn { min-height: 48px; }
+[data-page="kingsos"] .btn-lg { padding: 18px 34px; font-size: 16px; }
+[data-page="kingsos"] :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+/* Facts strip under the hero */
+[data-page="kingsos"] .facts { max-width: 880px; margin: 0 auto; }
+[data-page="kingsos"] .facts div { text-align: center; }
+
+/* Movements overview */
+.mv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mv-card { padding: 24px 22px; }
+.mv-card .mv-num { font-family: var(--font-title); font-size: 28px; font-weight: 700; color: var(--gold); line-height: 1; }
+.mv-card .h4 { margin: 12px 0 4px; }
+.mv-card p { font-size: 14.5px; color: var(--white-60); line-height: 1.5; }
+.mv-card .mv-tools { margin-top: 10px; font-size: 13px; color: var(--white-60); }
+
+/* How it works */
+.how-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: how; }
+.how-step { position: relative; padding: 26px 22px; }
+.how-step::before { counter-increment: how; content: counter(how); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--gold-btn-text); font: 700 17px/1 var(--font-title); margin-bottom: 16px; }
+.how-step p { font-size: 14.5px; color: var(--white-60); line-height: 1.55; margin-top: 6px; }
+.rhythm { margin-top: 28px; padding: 6px 28px; }
+.rhythm .order-row { grid-template-columns: 110px 1fr; }
+.rhythm .order-row small { color: var(--gold); }
+
+/* Curriculum */
+.mv-block + .mv-block { margin-top: 44px; }
+.mv-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--gold-line); }
+.mv-head .mv-roman { font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.mv-head .h3 { margin: 0; }
+.mv-head p { flex-basis: 100%; font-size: 15px; color: var(--white-60); font-style: italic; }
+.mods { display: grid; gap: 10px; }
+.mod { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.mod[open] { border-color: var(--gold-line); }
+.mod summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 48px minmax(0,1fr) 24px; gap: 14px; align-items: center; padding: 18px 22px; min-height: 64px; }
+.mod summary::-webkit-details-marker { display: none; }
+.mod summary::after { content: '+'; font: 400 24px/1 var(--font-body); color: var(--gold); transition: transform .2s; justify-self: end; }
+.mod[open] summary::after { transform: rotate(45deg); }
+.mod-num { font: 700 20px/1 var(--font-title); color: var(--gold); }
+.mod-title { font-family: var(--font-title); font-size: 18px; font-weight: 600; letter-spacing: -0.005em; color: var(--white); display: block; }
+.mod-sub { display: block; font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white-60); margin-top: 4px; }
+.mod-body { padding: 0 22px 22px 84px; }
+.mod-body > p { color: var(--white-80); margin-bottom: 16px; }
+.mod-verse { font-style: italic; color: var(--white-60); font-size: 15px; margin-bottom: 14px; padding-left: 14px; border-left: 2px solid var(--gold-line); }
+.mod-verse cite { font-style: normal; font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); margin-left: 6px; }
+.mod-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mod-box { padding: 16px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--deep); }
+.mod-box h4 { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.mod-box p, .mod-box li { font-size: 14.5px; color: var(--white-80); line-height: 1.55; }
+.mod-box ul { list-style: none; display: grid; gap: 6px; }
+.mod-box li { padding-left: 16px; position: relative; }
+.mod-box li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.planned-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--white-40); border-radius: 999px; font-size: 10px; letter-spacing: 0.1em; color: var(--white-80); vertical-align: 1px; }
+.mods-tools { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 18px; }
+
+/* Toolkit */
+.kit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kit { padding: 24px 22px; }
+.kit-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold-dim); border: 1px solid var(--gold-line); color: var(--gold); margin-bottom: 14px; }
+.kit-icon svg { width: 20px; height: 20px; }
+.kit p { font-size: 14.5px; color: var(--white-60); line-height: 1.55; margin-top: 6px; }
+
+/* Who it is for */
+[data-page="kingsos"] .checks li::before { background: var(--gold-dim); border-color: rgba(212,180,131,0.55); }
+[data-page="kingsos"] .checks li::after { border-color: var(--gold); }
+[data-page="kingsos"] .checks.no li::before { background: transparent; border-color: var(--white-20); }
+.fit-card .h3 { margin-bottom: 18px; }
+
+/* Offer summary (VIP offer-box treatment) */
+.ks-offer { max-width: 640px; margin: 0 auto; position: relative; overflow: hidden;
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, rgba(212,180,131,0.10), rgba(212,180,131,0) 55%), var(--surface);
+  box-shadow: 0 0 0 1px rgba(212,180,131,0.05), 0 30px 90px -30px rgba(212,180,131,0.30); }
+.ks-offer::before { content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-light), transparent); }
+.ks-price { font-family: var(--font-title); font-size: clamp(44px, 6vw, 60px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 6px 0 4px;
+  background: linear-gradient(180deg, #fff 0%, var(--gold-light) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ks-offer .checks { margin: 22px 0 26px; }
+.ks-open { margin-top: 18px; font-size: 13.5px; color: var(--white-60); text-align: center; }
+
+/* FAQ in gold */
+[data-page="kingsos"] .faq details[open] { border-color: var(--gold-line); }
+[data-page="kingsos"] .faq summary::after { color: var(--gold); }
+[data-page="kingsos"] .faq summary { min-height: 56px; }
+.tbc { color: var(--white-60); font-style: italic; }
+[data-page="kingsos"] .cta-band { background: radial-gradient(700px 300px at 50% 0%, rgba(212,180,131,0.12), transparent 70%), var(--black); }
+
+/* CTA dialog (internal offer summary, no checkout) */
+.ks-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); margin: auto; padding: 0; border: 1px solid var(--gold-line); border-radius: var(--radius); background: var(--surface); color: var(--white); }
+.ks-dialog::backdrop { background: rgba(0,0,0,0.72); }
+.ks-dialog-in { padding: 30px 28px 26px; }
+.ks-dialog .h3 { margin: 4px 0 8px; }
+.ks-dialog .checks { margin: 18px 0; }
+.ks-dialog .checks li { font-size: 15px; }
+.ks-dialog .rv-note::before { content: 'Preview · '; }
+
+@media (max-width: 960px) {
+  .mv-grid, .how-grid, .kit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  [data-page="kingsos"] .hero { padding-top: calc(var(--pv-h, 50px) + 96px); padding-bottom: 64px; }
+  [data-page="kingsos"] .section { padding: 72px 0; }
+  .container { padding: 0 20px; }
+  .mv-grid, .how-grid, .kit-grid, .mod-cols { grid-template-columns: 1fr; }
+  .mod summary { grid-template-columns: 34px minmax(0,1fr) 20px; gap: 10px; padding: 16px; }
+  .mod-body { padding: 0 16px 18px; }
+  .rhythm { padding: 4px 18px; }
+  .rhythm .order-row { grid-template-columns: 1fr; gap: 2px; }
+  [data-page="kingsos"] .facts { grid-template-columns: 1fr; }
+  .ks-cta .btn { width: 100%; }
+  .pv-bar { font-size: 11.5px; gap: 6px; padding: 6px 10px; }
+  .pv-bar .pv-long { display: none; }
+  .pv-bar a, .pv-bar button { padding: 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-page="kingsos"] *, [data-page="kingsos"] *::before, [data-page="kingsos"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Body copy contrast on this page: shared small grey text one step lighter */
+[data-page="kingsos"] .facts small, [data-page="kingsos"] .nav-meta { color: var(--white-60); }
+[data-page="kingsos"] .footer { color: var(--white-60); }
+[data-page="kingsos"] .footer .disc p { color: var(--white-40); }
+.rv-note.narrow { margin-left: auto; margin-right: auto; margin-top: 24px; }
