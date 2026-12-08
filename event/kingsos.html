@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- KingsOS offer page: PREVIEW ONLY. Not linked from any live page, no checkout, no analytics or pixel.
+  <!-- KingsOS offer page: PREVIEW ONLY. Not linked from any live page. Buy buttons go to the real Whop checkout. No analytics or pixel.
        On the production host it shows "not available" (guard below), so an accidental merge can't publish it. -->
   <script>
     (function () {
@@ -28,7 +28,7 @@
 <body data-page="kingsos" class="rv-hidden">
 
   <div class="pv-bar" role="note">
-    <span><b>PREVIEW</b><span class="pv-long"> · Not public · Checkout not connected</span></span>
+    <span><b>PREVIEW</b><span class="pv-long"> · Not public · Checkout is a real Whop payment</span></span>
     <button type="button" id="rv-toggle" aria-pressed="false">Show review notes</button>
     <a href="kingsos-review">Review notes</a>
   </div>
@@ -37,7 +37,6 @@
     <div class="container">
       <img src="img/logo.png" alt="Order of Kings" />
       <span class="nav-meta">KingsOS · Self-paced</span>
-      <a href="#offer" class="btn btn-outline btn-sm">See the offer</a>
     </div>
   </nav>
 
@@ -56,7 +55,7 @@
           <li><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></span>Sheets templates</li>
         </ul>
         <div class="ks-buy">
-          <a href="#offer" class="btn btn-primary btn-lg" data-ks-cta="hero">Get KingsOS &mdash; $7,000</a>
+          <a href="https://whop.com/checkout/plan_HIBrKgX4HvoPd" class="btn btn-primary btn-lg" data-ks-cta="hero">Get KingsOS</a>
           <p>Self-paced · January 2027 · Open to every applicant</p>
         </div>
         <p class="rv-note">Framing for applicants below the $100K line on form VoghYG9q. The form sends owners with revenue under $100K and employees with income under $100K here (the form already redirects to this exact path). The copy names no criteria. It explains the decision as fit for one program&rsquo;s stage, never about the person, then reciprocity (&ldquo;don&rsquo;t leave with nothing&rdquo;), then the offer. Dan/Charles to approve the wording. <code>?first_name=</code> adds the name after &ldquo;Thank you for applying&rdquo;.</p>
@@ -191,6 +190,7 @@
       </div>
       <div class="mv-map">
       <div class="mv-col w-I">
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.9 9H5.4z"/><path d="M5.4 20.5h13.2"/><circle cx="12" cy="3.6" r="0.9" fill="currentColor" stroke="none"/></svg></span>
         <p class="mv-line"><span>Movement I · The Man</span>Before God orders the business, He orders the king.</p>
         <div class="tools">
           <details class="tool" id="tool-01">
@@ -220,6 +220,7 @@
         </div>
       </div>
       <div class="mv-col w-II">
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6.5 9 6.5"/><path d="M5 10h14"/><path d="M6.5 10v8.5M10 10v8.5M14 10v8.5M17.5 10v8.5"/><path d="M4 20.5h16"/></svg></span>
         <p class="mv-line"><span>Movement II · The House</span>A king does not build alone. He builds a house that can carry the vision.</p>
         <div class="tools">
           <details class="tool" id="tool-04">
@@ -257,6 +258,7 @@
         </div>
       </div>
       <div class="mv-col w-III">
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.38 10.19 L21.89 10.51 L21.89 13.49 L19.38 13.81 L18.50 15.94 L20.05 17.93 L17.93 20.05 L15.94 18.50 L13.81 19.38 L13.49 21.89 L10.51 21.89 L10.19 19.38 L8.06 18.50 L6.07 20.05 L3.95 17.93 L5.50 15.94 L4.62 13.81 L2.11 13.49 L2.11 10.51 L4.62 10.19 L5.50 8.06 L3.95 6.07 L6.07 3.95 L8.06 5.50 L10.19 4.62 L10.51 2.11 L13.49 2.11 L13.81 4.62 L15.94 5.50 L17.93 3.95 L20.05 6.07 L18.50 8.06Z"/><circle cx="12" cy="12" r="3"/></svg></span>
         <p class="mv-line"><span>Movement III · The Engine</span>Faith is not the absence of numbers. Stewards count.</p>
         <div class="tools">
           <details class="tool" id="tool-08">
@@ -294,6 +296,7 @@
         </div>
       </div>
       <div class="mv-col w-IV">
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5V5"/><path d="M12 5c-0.9-1.1-0.9-2.4 0-3.5 0.9 1.1 0.9 2.4 0 3.5z"/><path d="M12 9.5 c-2.6 -0.4 -3.8 -2 -4 -4.2 2.4 0.2 3.8 1.6 4 4.2z"/><path d="M12 9.5 c2.6 -0.4 3.8 -2 4 -4.2 -2.4 0.2 -3.8 1.6 -4 4.2z"/><path d="M12 14 c-2.6 -0.4 -3.8 -2 -4 -4.2 2.4 0.2 3.8 1.6 4 4.2z"/><path d="M12 14 c2.6 -0.4 3.8 -2 4 -4.2 -2.4 0.2 -3.8 1.6 -4 4.2z"/><path d="M12 18.5 c-2.6 -0.4 -3.8 -2 -4 -4.2 2.4 0.2 3.8 1.6 4 4.2z"/><path d="M12 18.5 c2.6 -0.4 3.8 -2 4 -4.2 -2.4 0.2 -3.8 1.6 -4 4.2z"/></svg></span>
         <p class="mv-line"><span>Movement IV · The Harvest</span>The business was never the point. It is the vehicle.</p>
         <div class="tools">
           <details class="tool" id="tool-12">
@@ -420,10 +423,20 @@
           <li><b>Google Sheets templates</b><span>ideal week, dashboard, Rocks, accountability chart and more</span></li>
           <li><b>The rhythm</b><span>daily, weekly, monthly, yearly reviews</span></li>
         </ul>
-        <button type="button" class="btn btn-primary btn-block btn-lg" data-ks-cta="offer">Get KingsOS &mdash; $7,000</button>
-        <p class="ks-open">Start date, access length, payment options and refund terms will be confirmed before enrollment opens.</p>
-        <p class="rv-note">Confirmed: $7,000, January 2027, self-paced, twelve tools, no enrollment cap. Open: dates, access length, platform, payment structure, checkout, agreement, refunds. &ldquo;12 workbooks / 12 guides&rdquo; = one per tool as proposed in the brief; confirm before launch.</p>
+        <a href="https://whop.com/checkout/plan_HIBrKgX4HvoPd" class="btn btn-primary btn-block btn-lg" data-ks-cta="offer">Get KingsOS &mdash; $7,000</a>
+        <p class="ks-open"><b>Payment plans available.</b> Pay in full or spread it out at checkout with buy-now-pay-later options such as Klarna, Affirm or Afterpay, depending on your country. Secure checkout by Whop.</p>
+        <p class="rv-note">Confirmed: $7,000, January 2027, self-paced, twelve tools, no enrollment cap. Checkout: Whop plan plan_HIBrKgX4HvoPd (hidden, $7,000 one-time, BNPL via Whop payment defaults). Open: dates, access length, platform, agreement, refunds. &ldquo;12 workbooks / 12 guides&rdquo; = one per tool as proposed in the brief; confirm before launch.</p>
       </div>
+      <aside class="ks-ask" aria-labelledby="ks-ask-h">
+        <div class="ks-ask-copy">
+          <h3 class="h4" id="ks-ask-h">Questions before you join?</h3>
+          <p>Send us an email or a text and a real person on our team will get back to you.</p>
+        </div>
+        <div class="ks-ask-links">
+          <a class="ks-ask-btn" href="mailto:admin@paragonteam.co?subject=KingsOS%20question"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span><small>Email</small>admin@paragonteam.co</span></a>
+          <a class="ks-ask-btn" href="sms:+19499787735"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.1 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg><span><small>Text</small>+1 (949) 978-7735</span></a>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -437,7 +450,8 @@
         <details><summary>Is there live coaching or access to Dan?</summary><p>No. KingsOS is self-paced training. The lessons are recorded. It doesn&rsquo;t include live calls, coaching or personal access to Dan, and it isn&rsquo;t the annual program&rsquo;s membership. The one live part is the in-person event in California.</p></details>
         <details><summary>Does it fit if I&rsquo;m employed, work solo or am still building a business?</summary><p>Yes. The personal and family tools apply to everyone. The business tools adapt: use them in the team you lead, map the seats you hold in your own business, or treat them as the plan for the business you&rsquo;re building.</p></details>
         <details><summary>Is there an in-person event?</summary><p>Yes, one. KingsOS includes one in-person event in California. The date, venue and what&rsquo;s covered will be confirmed before enrollment opens.</p></details>
-        <details><summary>When does it start, and are there payment plans or refunds?</summary><p class="tbc">To be confirmed before enrollment opens.</p></details>
+        <details><summary>Are there payment plans?</summary><p>Yes. At checkout you can pay in full or choose a buy-now-pay-later option such as Klarna, Affirm or Afterpay. Which options you see depends on your country.</p></details>
+        <details><summary>When does it start, and what about refunds?</summary><p class="tbc">To be confirmed before enrollment opens.</p></details>
       </div>
     </div>
   </section>
@@ -446,7 +460,7 @@
   <section class="cta-band ks-final">
     <div class="container">
       <h2 class="h2">Don&rsquo;t leave with nothing.<br /><span class="accent">Leave with the system.</span></h2>
-      <a href="#offer" class="btn btn-primary btn-lg" data-ks-cta="bottom">Get KingsOS &mdash; $7,000</a>
+      <a href="https://whop.com/checkout/plan_HIBrKgX4HvoPd" class="btn btn-primary btn-lg" data-ks-cta="bottom">Get KingsOS &mdash; $7,000</a>
     </div>
   </section>
 
@@ -463,15 +477,6 @@
     </div>
   </footer>
 
-  <!-- Offer CTA target: internal summary only. No checkout, no payment link. -->
-  <dialog class="ks-dialog" id="ks-dialog" aria-labelledby="ks-dialog-title">
-    <div class="ks-dialog-in">
-      <span class="label" style="margin-bottom:0">Preview</span>
-      <h2 class="h3" id="ks-dialog-title">Checkout isn&rsquo;t connected yet</h2>
-      <p class="muted">In the live version this button goes to the approved $7,000 checkout once the payment structure, terms and destination are signed off.</p>
-      <button type="button" class="btn btn-outline btn-block" id="ks-dialog-close">Close</button>
-    </div>
-  </dialog>
 
   <script>
     (function () {
@@ -491,15 +496,6 @@
       var bar = document.querySelector('.pv-bar');
       function fit() { document.body.style.setProperty('--pv-h', bar.offsetHeight + 'px'); }
       fit(); window.addEventListener('resize', fit);
-
-      // Offer button opens the internal "checkout not connected" note
-      var dlg = document.getElementById('ks-dialog'), last = null;
-      document.querySelectorAll('[data-ks-cta="offer"]').forEach(function (b) {
-        b.addEventListener('click', function () { last = b; dlg.showModal(); document.getElementById('ks-dialog-close').focus(); });
-      });
-      document.getElementById('ks-dialog-close').addEventListener('click', function () { dlg.close(); });
-      dlg.addEventListener('close', function () { if (last) last.focus(); });
-      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
       // Wheel / hash links open that tool
       function openTool(id) {
