@@ -10,10 +10,12 @@
 <p>One moment…</p>
 <script>
 (function () {
-  var KEY  = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
-  var HOST = 'https://us.i.posthog.com';
-  var DEST = 'https://qfnp9ak5e8v.typeform.com/to/VoghYG9q';
-  var SLUG = 'application';
+  var KEY     = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
+  var HOST    = 'https://us.i.posthog.com';
+  var DEST    = 'https://qfnp9ak5e8v.typeform.com/to/VoghYG9q';
+  var SLUG    = 'application';
+  var LABEL   = 'Application – OOK 2-Day Webinar Dec 2026';
+  var WEBINAR = 'ook-2day-dec-2026';
 
   var q = new URLSearchParams(location.search);
   var uid    = q.get('uid')          || null;
@@ -21,32 +23,45 @@
   var camp   = q.get('utm_campaign') || null;
   var medium = q.get('utm_medium')   || null;
 
+  function uuid() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
   function getDistinctId() {
-    if (uid) return uid;
+    if (uid) return { id: uid, identified: true };
     try {
       var name = 'ph_' + KEY + '_posthog';
       var m = document.cookie.match('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)');
-      if (m) return JSON.parse(decodeURIComponent(m[1])).distinct_id || null;
+      if (m) {
+        var id = JSON.parse(decodeURIComponent(m[1])).distinct_id;
+        if (id) return { id: id, identified: false };
+      }
     } catch (e) {}
-    return null;
+    return { id: uuid(), identified: false };
   }
 
-  var distinctId = getDistinctId();
+  var person = getDistinctId();
 
-  if (navigator.sendBeacon && distinctId) {
+  if (navigator.sendBeacon) {
     navigator.sendBeacon(
       HOST + '/capture/',
       JSON.stringify({
         api_key: KEY,
         event: 'link_clicked',
-        distinct_id: distinctId,
+        distinct_id: person.id,
         properties: {
+          label: LABEL,
+          webinar: WEBINAR,
           slug: SLUG,
           destination: DEST,
           source: source,
           campaign: camp,
           medium: medium,
           uid: uid,
+          identified: person.identified,
           $current_url: location.href
         },
         timestamp: new Date().toISOString()

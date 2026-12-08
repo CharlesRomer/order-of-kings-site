@@ -10,10 +10,12 @@
 <p>One moment…</p>
 <script>
 (function () {
-  var KEY  = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
-  var HOST = 'https://us.i.posthog.com';
-  var DEST = 'https://zoom.us/j/84605361596';
-  var SLUG = 'zoom';
+  var KEY     = 'phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m';
+  var HOST    = 'https://us.i.posthog.com';
+  var DEST    = 'https://zoom.us/j/84605361596';
+  var SLUG    = 'zoom';
+  var LABEL   = 'GA Zoom – OOK 2-Day Webinar Dec 2026';
+  var WEBINAR = 'ook-2day-dec-2026';
 
   var q = new URLSearchParams(location.search);
   var uid    = q.get('uid')          || null;
@@ -21,34 +23,46 @@
   var camp   = q.get('utm_campaign') || null;
   var medium = q.get('utm_medium')   || null;
 
-  // Use uid if provided; otherwise read PostHog's existing cookie so returning visitors are matched
+  function uuid() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  // 1. uid from link  2. PostHog cookie (returning visitor)  3. fresh anonymous UUID
   function getDistinctId() {
-    if (uid) return uid;
+    if (uid) return { id: uid, identified: true };
     try {
       var name = 'ph_' + KEY + '_posthog';
       var m = document.cookie.match('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)');
-      if (m) return JSON.parse(decodeURIComponent(m[1])).distinct_id || null;
+      if (m) {
+        var id = JSON.parse(decodeURIComponent(m[1])).distinct_id;
+        if (id) return { id: id, identified: false };
+      }
     } catch (e) {}
-    return null;
+    return { id: uuid(), identified: false };
   }
 
-  var distinctId = getDistinctId();
+  var person = getDistinctId();
 
-  // sendBeacon fires even during page unload — no external JS, no timer needed
-  if (navigator.sendBeacon && distinctId) {
+  if (navigator.sendBeacon) {
     navigator.sendBeacon(
       HOST + '/capture/',
       JSON.stringify({
         api_key: KEY,
         event: 'link_clicked',
-        distinct_id: distinctId,
+        distinct_id: person.id,
         properties: {
+          label: LABEL,
+          webinar: WEBINAR,
           slug: SLUG,
           destination: DEST,
           source: source,
           campaign: camp,
           medium: medium,
           uid: uid,
+          identified: person.identified,
           $current_url: location.href
         },
         timestamp: new Date().toISOString()
