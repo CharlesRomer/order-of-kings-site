@@ -295,3 +295,17 @@ i.off { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
   html { scroll-behavior: auto; }
 }
 #price { scroll-margin-top: 88px; }
+
+/* Thank-you page (/kingsos-thank-you) */
+.ks-thanks { padding: 132px 0 96px; }
+.ks-ty { max-width: 640px; margin: 0 auto; text-align: center; }
+.ks-ty-mark { width: 64px; height: 64px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--gold-btn-text); box-shadow: 0 10px 40px -10px var(--gold); }
+.ks-ty-mark svg { width: 30px; height: 30px; }
+.ks-ty .lead { margin-top: 14px; color: var(--white-80); }
+.ks-ty-steps { list-style: none; margin: 36px 0 0; padding: 0; text-align: left; display: grid; gap: 12px; counter-reset: s; }
+.ks-ty-steps li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--white-10, rgba(255,255,255,0.1)); background: var(--surface); }
+.ks-ty-steps b { font: 700 13px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); padding-top: 2px; }
+.ks-ty-steps span { color: var(--white-80); font-size: 15.5px; line-height: 1.55; }
+.ks-ty .ks-ask { margin-top: 28px; text-align: left; }
+.ks-ty-small { margin-top: 18px; font-size: 13.5px; color: var(--white-60); }
+@media (max-width: 640px) { .ks-thanks { padding: 104px 0 64px; } .ks-ty-steps li { grid-template-columns: 1fr; gap: 4px; } }
