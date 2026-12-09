@@ -93,3 +93,9 @@ body[data-page="replay-vip"] .rp-vip-badge { display: inline-block; margin-left:
   .rp-cd { margin-top: 8px; } .rp-cd small { font-size: 10px; } .rp-cd b { font-size: 24px; }
   .rp-overlay .rp-soon-title { font-size: 19px; } .rp-player[data-state] .rp-soon-sub { font-size: 12.5px; line-height: 1.4; } .rp-when2 { display: none; }
 }
+
+/* /replay-vip: recordings grouped by day (VIP hour + main session) */
+.rp-dayhead { display: flex; align-items: baseline; gap: 12px; margin: 8px 0 16px; font: 500 15px var(--font-body); color: var(--white-60); }
+.rp-dayhead span { font-family: var(--font-title); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--white); }
+.rp-days + .rp-dayhead { margin-top: 40px; }
+body[data-page="replay-vip"] .rp-main-badge { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: var(--pill); font-family: var(--font-ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-light); border: 1px solid rgba(59,130,246,0.45); background: var(--blue-dim); vertical-align: middle; }

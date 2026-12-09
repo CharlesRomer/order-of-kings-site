@@ -76,7 +76,7 @@
   function scheduleSlot(box, label, props) {
     var start = Date.parse(box.getAttribute('data-start')), end = Date.parse(box.getAttribute('data-end'));
     var when = box.getAttribute('data-when') || '', when2 = box.getAttribute('data-when2') || '';
-    var day = label.replace(/\s*VIP$/, '');
+    var day = box.getAttribute('data-name') || label.replace(/\s*VIP$/, '');
     var ov = document.createElement('div'); ov.className = 'rp-overlay'; box.appendChild(ov);
     var state = '', cd = null;
     function render() {
