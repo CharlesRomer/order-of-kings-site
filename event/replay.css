@@ -1,0 +1,68 @@
+/* Designed Backwards replay page (/replay). Builds on event.css. */
+.rp-hero { padding-bottom: 72px; }
+.rp-hero .hero-head { margin-bottom: 48px; }
+.rp-hero .h1 { font-size: clamp(32px, 4.4vw, 54px); }
+
+.rp-days { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.rp-day { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.rp-meta { padding: 24px 26px 28px; }
+.rp-meta .day-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.rp-meta .day-num { font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-light); }
+.rp-meta .day-date { font-size: 14px; color: var(--white-40); }
+.rp-sub { color: var(--white-60); margin: 2px 0 16px; }
+.rp-list { list-style: none; display: grid; gap: 8px; }
+.rp-list li { position: relative; padding-left: 20px; font-size: 15px; color: var(--white-80); line-height: 1.5; }
+.rp-list li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-light); }
+
+/* Player: poster + play button, swapped for the embed on click */
+.rp-player { position: relative; aspect-ratio: 16/9; background: var(--deep); border-bottom: 1px solid var(--border); }
+.rp-poster { width: 100%; height: 100%; object-fit: cover; }
+.rp-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rp-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; cursor: pointer; text-decoration: none; color: #fff;
+  background: linear-gradient(180deg, rgba(6,6,8,0.05), rgba(6,6,8,0.45)); transition: background .2s; }
+.rp-play:hover, .rp-play:focus-visible { background: linear-gradient(180deg, rgba(6,6,8,0.15), rgba(6,6,8,0.6)); }
+.rp-play-ico { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); box-shadow: 0 0 0 8px rgba(37,99,235,0.25), 0 12px 32px rgba(0,0,0,0.5); transition: transform .15s; }
+.rp-play:hover .rp-play-ico { transform: scale(1.06); }
+.rp-play-ico svg { width: 34px; height: 34px; margin-left: 4px; }
+.rp-play-txt { font-family: var(--font-ui); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,0.8); padding: 7px 14px; border-radius: var(--pill); background: rgba(6,6,8,0.72); }
+.rp-pass { padding: 10px 26px 0; font-size: 13.5px; color: var(--white-60); }
+
+/* "Coming soon" state: no broken player, just the poster dimmed with a clear note */
+.rp-player.is-soon .rp-poster { filter: grayscale(0.6) brightness(0.32); }
+.rp-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+.rp-soon-badge { font-family: var(--font-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue-light);
+  padding: 6px 12px; border-radius: var(--pill); border: 1px solid rgba(59,130,246,0.45); background: rgba(6,6,8,0.6); margin-bottom: 14px; }
+.rp-soon-title { font-family: var(--font-title); font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; letter-spacing: -0.01em; }
+.rp-soon-sub { margin-top: 6px; font-size: 14.5px; color: var(--white-80); }
+
+/* Apply card under the videos */
+.rp-apply-card { margin-top: 28px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: center; padding: 32px 34px; border-radius: var(--radius);
+  border: 1px solid rgba(59,130,246,0.45); background: linear-gradient(120deg, rgba(37,99,235,0.14), rgba(37,99,235,0.02) 70%), var(--surface); }
+.rp-apply-copy .label { margin-bottom: 10px; }
+.rp-apply-copy .h3 { font-size: clamp(21px, 2vw, 25px); margin-bottom: 8px; }
+.rp-apply-copy p { color: var(--white-60); font-size: 16px; }
+.rp-btn { font-size: 16px; padding: 18px 34px; }
+.rp-fine { margin-top: 10px; text-align: center; font-size: 13px; color: var(--white-40); }
+
+.rp-split { align-items: start; }
+.rp-split .h2 { margin-bottom: 0; }
+
+.rp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.rp-steps .step-card { padding: 26px; }
+.rp-mid-cta { text-align: center; margin-top: 44px; }
+.rp-note { max-width: 560px; margin: 16px auto 0; font-size: 14.5px; color: var(--white-60); }
+.rp-note b { color: var(--white); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .rp-days, .rp-steps, .rp-apply-card { grid-template-columns: 1fr; }
+  .rp-apply-card { gap: 20px; padding: 26px 22px; }
+  .rp-btn { white-space: normal; }
+}
+@media (max-width: 640px) {
+  .rp-hero { padding-top: 108px; }
+  .rp-meta { padding: 20px 20px 24px; }
+  .rp-play-ico { width: 64px; height: 64px; }
+  .rp-play-ico svg { width: 28px; height: 28px; }
+  .rp-soon-sub { font-size: 13px; }
+  body[data-page="replay"] { padding-bottom: 76px; }
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Designed Backwards replays · Dan Romer | Order of Kings</title>
+  <meta name="description" content="Watch the Designed Backwards replays with Dan Romer, then apply for the Order of Kings." />
+  <meta property="og:title" content="Designed Backwards replays · Dan Romer" />
+  <meta property="og:description" content="Watch both days, then apply for the Order of Kings." />
+  <meta property="og:image" content="https://event.orderofkings.org/img/day1-thumb.jpg" />
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" />
+
+  <!-- ============================================================
+       REPLAY VIDEOS: paste each recording's share link between the quotes.
+       Works with YouTube (unlisted is fine), Vimeo (incl. unlisted links with the hash) or a Zoom recording share link.
+       Leave it empty ('') and the page shows a clean "Day X replay coming soon" card instead of a player.
+       Zoom passcode (optional): only if the Zoom link needs one and you want it shown under the button.
+       ============================================================ -->
+  <script>
+    window.REPLAY_VIDEOS = {
+      day1: '',
+      day2: '',
+      day1ZoomPasscode: '',
+      day2ZoomPasscode: ''
+    };
+  </script>
+
+  <script>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.people.toString()+" (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on addEventProperties get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('phc_X4yMXtjgnMJuJ9uGEOTsM4iYtha4OdWSpcJSLrgDA0m', {api_host: 'https://us.i.posthog.com',
+      // Never record personal details from URLs (any email/name/phone params or fragments)
+      before_send: function (ev) {
+        var clean = function (v) {
+          if (typeof v !== 'string' || v.indexOf('orderofkings.org') < 0) return v;
+          try { var u = new URL(v); u.hash = ''; ['email', 'name', 'phone', 'first_name', 'last_name'].forEach(function (k) { u.searchParams.delete(k); }); return u.toString(); }
+          catch (e) { return v.replace(/#.*$/, ''); }
+        };
+        ['properties', '$set', '$set_once'].forEach(function (k) { var o = ev && ev[k]; if (o) for (var p in o) o[p] = clean(o[p]); });
+        return ev;
+      }});
+    posthog.register({ funnel: 'replay', event_name: 'designed_backwards' });
+    // Exclude your own visits: open any event page once with ?internal=1 in each browser/device (?internal=0 to undo)
+    (function(){ var q = new URLSearchParams(location.search).get('internal'); if (q === '1') { posthog.opt_out_capturing(); try { localStorage.setItem('ook_internal', '1'); } catch (e) {} } else if (q === '0') { posthog.opt_in_capturing(); try { localStorage.removeItem('ook_internal'); } catch (e) {} } })();
+  </script>
+  <!-- Meta Pixel: same dataset as the rest of the event site, PageView only. Skipped for internal/team browsers. -->
+  <script>
+  (function(){
+    var internal = false;
+    try { internal = new URLSearchParams(location.search).get('internal') === '1' || localStorage.getItem('ook_internal') === '1'; } catch(e){}
+    if (internal) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1624105552195579');
+    fbq('track', 'PageView');
+  })();
+  </script>
+  <link rel="stylesheet" href="event.css" />
+  <link rel="stylesheet" href="replay.css" />
+</head>
+<body data-page="replay">
+
+  <nav class="nav">
+    <div class="container">
+      <img src="img/logo.png" alt="Order of Kings" />
+      <span class="nav-meta">Designed Backwards · Replays</span>
+      <a href="https://qfnp9ak5e8v.typeform.com/to/VoghYG9q" class="btn btn-outline btn-sm" data-apply="nav">Apply</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero rp-hero">
+    <div class="container">
+      <div class="hero-head">
+        <span class="label">Designed Backwards · The replays</span>
+        <h1 class="h1">Watch both days. Then take the <span class="accent">next step</span>.</h1>
+        <p class="lead">Two sessions with Dan Romer on putting your life back in order: God first, then your family, then the business. Watch them at your own pace, as many times as you need.</p>
+      </div>
+
+      <div class="rp-days">
+        <article class="rp-day" id="day1" data-day="1">
+          <div class="rp-player" data-player="day1">
+            <img class="rp-poster" src="img/day1-thumb.jpg" alt="Day 1 replay: Your life is backwards" width="1280" height="720" />
+          </div>
+          <div class="rp-meta">
+            <div class="day-top"><span class="day-num">Day 1</span><span class="day-date">Tuesday, December 8</span></div>
+            <h2 class="h3">Designed Backwards</h2>
+            <p class="rp-sub">See exactly where it broke.</p>
+            <ul class="rp-list">
+              <li>The scorecard across faith, family and finance</li>
+              <li>The seesaw: why every fix pulled from another part of your life</li>
+              <li>The Kings Operating System, and what&rsquo;s broken in each part</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="rp-day" id="day2" data-day="2">
+          <div class="rp-player" data-player="day2">
+            <img class="rp-poster" src="img/day2-thumb.jpg" alt="Day 2 replay: Installing the Operating System" width="1280" height="720" />
+          </div>
+          <div class="rp-meta">
+            <div class="day-top"><span class="day-num">Day 2</span><span class="day-date">Wednesday, December 9</span></div>
+            <h2 class="h3">Installing the Operating System</h2>
+            <p class="rp-sub">Put it back, and build what makes it hold.</p>
+            <ul class="rp-list">
+              <li>Homework report-back and live hot seats</li>
+              <li>The first tools of your Faith, Family and Finance OS</li>
+              <li>Why most men know their score but never change it alone</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- CTA 1: right under the videos -->
+      <div class="rp-apply-card" id="apply">
+        <div class="rp-apply-copy">
+          <span class="label">The next step</span>
+          <h2 class="h3">Ready to put it in order, with men walking the same road?</h2>
+          <p>Apply for the Order of Kings. It takes a few minutes. If it looks like a fit, you&rsquo;ll be offered a time to talk with our team.</p>
+        </div>
+        <div class="rp-apply-act">
+          <a href="https://qfnp9ak5e8v.typeform.com/to/VoghYG9q" class="btn btn-primary btn-block rp-btn" data-apply="videos">Apply for the Order of Kings &rarr;</a>
+          <p class="rp-fine">Free to apply · No obligation</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WHY: knowing vs changing -->
+  <section class="section alt">
+    <div class="container">
+      <div class="split rp-split">
+        <div>
+          <span class="label">Why apply</span>
+          <h2 class="h2">Most men know their score. Few change it alone.</h2>
+        </div>
+        <div class="prose">
+          <p>You&rsquo;ve now seen where your life is out of order. Knowing it is the easy part. The hard part is the Monday after, when the phone starts going off and the old order quietly takes over again.</p>
+          <p>The Order of Kings is where Christian business owners work with Dan and a room of men to put God, family and business back in the right order, and keep them there.</p>
+          <p>The application is how we find out whether it&rsquo;s right for you, and whether you&rsquo;re right for the room.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS + CTA 2 (mid-page) -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="label">How it works</span>
+        <h2 class="h2">Three steps from here</h2>
+      </div>
+      <div class="rp-steps">
+        <div class="card step-card">
+          <div class="n">1</div>
+          <div><h3 class="h4">Apply</h3><p>Answer a few short questions about you and your business. It takes a few minutes.</p></div>
+        </div>
+        <div class="card step-card">
+          <div class="n">2</div>
+          <div><h3 class="h4">See if it&rsquo;s a fit</h3><p>If it looks like a fit, you&rsquo;ll be offered a time for a call with our team. If not, we&rsquo;ll point you to the best next step for where you are.</p></div>
+        </div>
+        <div class="card step-card">
+          <div class="n">3</div>
+          <div><h3 class="h4">Talk it through</h3><p>On the call you&rsquo;ll talk through where you are, what the Order of Kings involves, and whether it&rsquo;s right for you. No pressure either way.</p></div>
+        </div>
+      </div>
+      <div class="rp-mid-cta">
+        <a href="https://qfnp9ak5e8v.typeform.com/to/VoghYG9q" class="btn btn-primary rp-btn" data-apply="mid">Apply for the Order of Kings &rarr;</a>
+        <p class="rp-note">Our team is taking calls before the holidays through <b>Wednesday, December 16</b>. The application stays open after that.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="label">Questions</span>
+        <h2 class="h2">Before you apply</h2>
+      </div>
+      <div class="faq">
+        <details><summary>How long can I watch the replays?</summary><p>There&rsquo;s no timer on them. Come back to this page whenever you want to watch again.</p></details>
+        <details><summary>Is there a deadline to apply?</summary><p>No. The application stays open. Our team is taking calls before the holidays through Wednesday, December 16, so if you want to talk before Christmas, apply before then.</p></details>
+        <details><summary>Will everyone who applies get a call?</summary><p>No. Applying is the step. A call is offered when it looks like a fit. If it isn&rsquo;t, we&rsquo;ll point you to the best next step for where you are right now.</p></details>
+        <details><summary>Does applying commit me to anything?</summary><p>No. Applying is free and there&rsquo;s no obligation. If you&rsquo;re offered a call, it&rsquo;s a conversation about whether the Order of Kings is right for you.</p></details>
+        <details><summary>Can my wife be part of this?</summary><p>Yes. Day 2 was made to be watched together, so sit down and watch the replays with her.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA 3: end -->
+  <section class="cta-band">
+    <div class="container">
+      <span class="label">The Order of Kings</span>
+      <h2 class="h2">Don&rsquo;t let this go back to normal on Monday.</h2>
+      <p class="lead">Apply for the Order of Kings and find out if it&rsquo;s the right room for you.</p>
+      <a href="https://qfnp9ak5e8v.typeform.com/to/VoghYG9q" class="btn btn-primary rp-btn" data-apply="final">Apply for the Order of Kings &rarr;</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="img/logo.png" alt="Order of Kings" />
+      <p>© 2026 Order of Kings · Questions? <a href="mailto:support@orderofkings.org">support@orderofkings.org</a></p>
+      <p class="legal-links"><a href="https://www.goshenites.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></p>
+      <div class="disc">
+        <p><strong>Earnings and results disclaimer.</strong> Order of Kings and Dan Romer make no promise or guarantee of income, earnings, business growth, savings, or any other financial, personal, marriage, family or spiritual result from this workshop, its replays, or any program offered. Any examples, stories, member experiences or results mentioned are illustrations only. They are not typical, are not a promise of what you will achieve, and should not be relied on as such. Your results depend on many factors, including your background, experience, effort, business, industry, market conditions and personal circumstances, and you may see no results at all. Every business carries risk, and any decision you make based on what you learn is your own responsibility.</p>
+        <p>Nothing on this site or in the workshop is financial, investment, tax, legal, medical, psychological or counseling advice. Please speak with a qualified professional about your situation. Scripture and spiritual teaching are shared as encouragement and teaching, not as a promise of any particular financial or business outcome.</p>
+        <p><strong>Disclosure.</strong> The workshop is free. The Order of Kings is a paid program, and the company receives payment if you choose to join. Applying does not guarantee a call or a place. Members who share their experiences have not been paid for their statements unless stated.</p>
+        <p>This site is not part of the Facebook website or Meta Platforms, Inc., and is not endorsed by Facebook or Meta in any way. FACEBOOK is a trademark of Meta Platforms, Inc.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="m-cta" id="mCta"><a href="https://qfnp9ak5e8v.typeform.com/to/VoghYG9q" class="btn btn-primary" data-apply="mobile_sticky">Apply for the Order of Kings &rarr;</a></div>
+
+  <script src="replay.js"></script>
+</body>
+</html>

@@ -48,3 +48,14 @@
   to = "/404"
   status = 404
   force = true
+
+# Designed Backwards replay page (/replay). Not indexed by search engines; /replays also works.
+[[headers]]
+  for = "/replay*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[redirects]]
+  from = "/replays"
+  to = "/replay"
+  status = 301
