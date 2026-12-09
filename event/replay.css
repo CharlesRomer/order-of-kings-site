@@ -18,13 +18,16 @@
 .rp-player { position: relative; aspect-ratio: 16/9; background: var(--deep); border-bottom: 1px solid var(--border); }
 .rp-poster { width: 100%; height: 100%; object-fit: cover; }
 .rp-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.rp-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; cursor: pointer; text-decoration: none; color: #fff;
-  background: linear-gradient(180deg, rgba(6,6,8,0.05), rgba(6,6,8,0.45)); transition: background .2s; }
-.rp-play:hover, .rp-play:focus-visible { background: linear-gradient(180deg, rgba(6,6,8,0.15), rgba(6,6,8,0.6)); }
-.rp-play-ico { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); box-shadow: 0 0 0 8px rgba(37,99,235,0.25), 0 12px 32px rgba(0,0,0,0.5); transition: transform .15s; }
-.rp-play:hover .rp-play-ico { transform: scale(1.06); }
-.rp-play-ico svg { width: 34px; height: 34px; margin-left: 4px; }
-.rp-play-txt { font-family: var(--font-ui); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,0.8); padding: 7px 14px; border-radius: var(--pill); background: rgba(6,6,8,0.72); }
+.rp-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border: 0; cursor: pointer; text-decoration: none; color: #fff;
+  background: radial-gradient(circle at 50% 50%, rgba(6,6,8,0.25), rgba(6,6,8,0.6)); transition: background .2s; }
+.rp-play:hover, .rp-play:focus-visible { background: radial-gradient(circle at 50% 50%, rgba(6,6,8,0.15), rgba(6,6,8,0.5)); }
+.rp-play:focus-visible { outline: 3px solid var(--blue-light); outline-offset: -3px; }
+.rp-play-ico { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); border: 3px solid rgba(255,255,255,0.9); transition: transform .15s; animation: rpPulse 2.4s ease-out infinite; }
+@keyframes rpPulse { 0% { box-shadow: 0 0 0 0 rgba(59,130,246,0.6), 0 14px 40px rgba(0,0,0,0.6); } 70% { box-shadow: 0 0 0 22px rgba(59,130,246,0), 0 14px 40px rgba(0,0,0,0.6); } 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0), 0 14px 40px rgba(0,0,0,0.6); } }
+@media (prefers-reduced-motion: reduce) { .rp-play-ico { animation: none; box-shadow: 0 0 0 10px rgba(37,99,235,0.3), 0 14px 40px rgba(0,0,0,0.6); } }
+.rp-play:hover .rp-play-ico { transform: scale(1.08); }
+.rp-play-ico svg { width: 46px; height: 46px; margin-left: 6px; }
+.rp-play-txt { font-family: var(--font-ui); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 20px; border-radius: var(--pill); background: #fff; color: #0b1220; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .rp-pass { padding: 10px 26px 0; font-size: 13.5px; color: var(--white-60); }
 
 /* "Coming soon" state: no broken player, just the poster dimmed with a clear note */
@@ -61,8 +64,9 @@
 @media (max-width: 640px) {
   .rp-hero { padding-top: 108px; }
   .rp-meta { padding: 20px 20px 24px; }
-  .rp-play-ico { width: 64px; height: 64px; }
-  .rp-play-ico svg { width: 28px; height: 28px; }
+  .rp-play-ico { width: 78px; height: 78px; }
+  .rp-play-ico svg { width: 36px; height: 36px; margin-left: 5px; }
+  .rp-play-txt { font-size: 13px; padding: 8px 16px; }
   .rp-soon-sub { font-size: 13px; }
   body[data-page="replay"] { padding-bottom: 76px; }
 }

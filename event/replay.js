@@ -62,7 +62,7 @@
     var btn = document.createElement(v.provider === 'zoom' ? 'a' : 'button');
     btn.className = 'rp-play';
     btn.setAttribute('aria-label', 'Play the Day ' + day + ' replay');
-    btn.innerHTML = '<span class="rp-play-ico">' + PLAY_SVG + '</span><span class="rp-play-txt">Watch the Day ' + day + ' replay</span>';
+    btn.innerHTML = '<span class="rp-play-ico">' + PLAY_SVG + '</span><span class="rp-play-txt">Play Day ' + day + ' replay</span>';
     if (v.provider === 'zoom') {
       btn.href = v.open; btn.target = '_blank'; btn.rel = 'noopener';
       var pc = String(cfg['day' + day + 'ZoomPasscode'] || '').trim();
