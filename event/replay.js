@@ -9,18 +9,24 @@
   var utm = {}; PASS.forEach(function (k) { var v = qs.get(k); if (v) utm[k] = v.slice(0, 200); });
 
   function track(name, props) {
-    try { window.posthog && window.posthog.capture(name, Object.assign({ page: 'replay' }, utm, props || {}), { transport: 'sendBeacon' }); } catch (e) {}
+    try { window.posthog && window.posthog.capture(name, Object.assign({ page: (document.body && document.body.dataset.page) || 'replay' }, utm, props || {}), { transport: 'sendBeacon' }); } catch (e) {}
   }
 
-  // ── Turn a pasted share link into something we can play ─────────────────────────────────────────
-  // Returns { provider, embed } for YouTube/Vimeo, { provider:'zoom', open } for Zoom (Zoom can't be embedded), or null.
+  // ── Turn a pasted share link (or a bare Wistia media id) into something we can play ───────────────
+  // Returns { provider:'wistia', id } | { provider:'youtube'|'vimeo', embed } | { provider:'zoom', open } | null.
   function parseVideo(raw) {
     var s = String(raw || '').trim();
     if (!s) return null;
+    if (/^[a-z0-9]{10}$/i.test(s)) return { provider: 'wistia', id: s.toLowerCase() };   // Wistia media id, e.g. bgqgv5xzds
     var u; try { u = new URL(s); } catch (e) { return null; }
     if (u.protocol === 'http:') u.protocol = 'https:'; else if (u.protocol !== 'https:') return null;
     var h = u.hostname.replace(/^www\.|^m\./, '');
     var id;
+    if (/(^|\.)(wistia\.com|wistia\.net|wi\.st)$/.test(h)) {
+      // *.wistia.com/medias/<id>, fast.wistia.net/embed/iframe/<id>, fast.wistia.com/embed/medias/<id>
+      id = (u.pathname.match(/\/(?:medias|iframe)\/([a-z0-9]{10})(?:[/.?]|$)/i) || [])[1];
+      return id ? { provider: 'wistia', id: id.toLowerCase() } : null;
+    }
     if (h === 'youtu.be') id = u.pathname.split('/')[1];
     else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
       id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/) || [])[1];
@@ -40,32 +46,47 @@
     return null;
   }
 
+  // Wistia: load the player script up front (so a click starts playback straight away), the media script per video.
+  function loadWistia(id) {
+    if (!document.querySelector('script[src="https://fast.wistia.com/player.js"]')) {
+      var s = document.createElement('script'); s.src = 'https://fast.wistia.com/player.js'; s.async = true; document.head.appendChild(s);
+    }
+    if (!document.querySelector('script[src="https://fast.wistia.com/embed/' + id + '.js"]')) {
+      var s2 = document.createElement('script'); s2.src = 'https://fast.wistia.com/embed/' + id + '.js'; s2.async = true; s2.type = 'module'; document.head.appendChild(s2);
+    }
+  }
+
   var PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 
-  function setupPlayer(day) {
-    var box = document.querySelector('[data-player="day' + day + '"]');
-    if (!box) return;
-    var raw = cfg['day' + day];
+  // Each slot in the HTML: <div class="rp-player" data-player="<config key>" data-label="Day 1" data-kind="ga|vip">
+  function setupPlayer(box) {
+    var key = box.getAttribute('data-player');
+    var label = box.getAttribute('data-label') || key;
+    var kind = box.getAttribute('data-kind') || 'ga';
+    var props = { day: label, video: key, replay_type: kind };
+    var raw = cfg[key];
     var v = parseVideo(raw);
-    if (raw && !v) console.warn('replay: Day ' + day + ' link not recognised (use a YouTube, Vimeo or Zoom recording share link):', raw);
+    if (raw && !v) console.warn('replay: ' + label + ' link not recognised (use a Wistia media id, or a YouTube, Vimeo or Zoom link):', raw);
 
     if (!v) {
       box.classList.add('is-soon');
       box.insertAdjacentHTML('beforeend',
         '<div class="rp-overlay"><span class="rp-soon-badge">Coming soon</span>' +
-        '<p class="rp-soon-title">Day ' + day + ' replay coming soon</p>' +
+        '<p class="rp-soon-title">' + label + ' replay coming soon</p>' +
         '<p class="rp-soon-sub">It&rsquo;ll appear right here as soon as it&rsquo;s uploaded.</p></div>');
-      track('replay_coming_soon_seen', { day: day });
+      track('replay_coming_soon_seen', props);
       return;
     }
+    props.provider = v.provider;
+    if (v.provider === 'wistia') loadWistia(v.id);
 
     var btn = document.createElement(v.provider === 'zoom' ? 'a' : 'button');
     btn.className = 'rp-play';
-    btn.setAttribute('aria-label', 'Play the Day ' + day + ' replay');
-    btn.innerHTML = '<span class="rp-play-ico">' + PLAY_SVG + '</span><span class="rp-play-txt">Play Day ' + day + ' replay</span>';
+    btn.setAttribute('aria-label', 'Play the ' + label + ' replay');
+    btn.innerHTML = '<span class="rp-play-ico">' + PLAY_SVG + '</span><span class="rp-play-txt">Play ' + label + ' replay</span>';
     if (v.provider === 'zoom') {
       btn.href = v.open; btn.target = '_blank'; btn.rel = 'noopener';
-      var pc = String(cfg['day' + day + 'ZoomPasscode'] || '').trim();
+      var pc = String(cfg[key + 'ZoomPasscode'] || '').trim();
       if (pc) {
         var note = document.createElement('p'); note.className = 'rp-pass';
         note.textContent = 'Opens in Zoom. Passcode: ' + pc;
@@ -76,18 +97,39 @@
     box.classList.add('is-ready');
 
     btn.addEventListener('click', function () {
-      track('replay_play_clicked', { day: day, provider: v.provider });
+      track('replay_play_clicked', props);
       if (v.provider === 'zoom') return; // opens in a new tab
+      if (v.provider === 'wistia') {
+        var wp = document.createElement('wistia-player');
+        wp.setAttribute('media-id', v.id);
+        wp.setAttribute('aspect', '1.7777777777777777');
+        wp.setAttribute('autoplay', '');
+        if (kind === 'vip') wp.setAttribute('player-color', 'b8945a');
+        box.innerHTML = ''; box.appendChild(wp); box.classList.add('is-playing', 'is-wistia');
+        try {
+          customElements.whenDefined('wistia-player').then(function () {
+            try { var pr = wp.play && wp.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+            var marks = [25, 50, 75, 95], hit = {}, started = false;
+            wp.addEventListener('play', function () { if (!started) { started = true; track('replay_video_started', props); } });
+            wp.addEventListener('ended', function () { track('replay_video_ended', props); });
+            wp.addEventListener('timeupdate', function () {
+              var d = wp.duration, t = wp.currentTime; if (!d) return;
+              marks.forEach(function (m) { if (!hit[m] && t / d * 100 >= m) { hit[m] = 1; track('replay_video_progress', Object.assign({ percent: m }, props)); } });
+            });
+          });
+        } catch (e) {}
+        return;
+      }
       var f = document.createElement('iframe');
       f.src = v.embed;
-      f.title = 'Designed Backwards Day ' + day + ' replay';
+      f.title = 'Designed Backwards ' + label + ' replay';
       f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
       f.allowFullscreen = true;
       f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       box.innerHTML = ''; box.appendChild(f); box.classList.add('is-playing');
     });
   }
-  [1, 2].forEach(setupPlayer);
+  document.querySelectorAll('[data-player]').forEach(setupPlayer);
 
   // ── Apply buttons: carry UTMs through to the application and record which button was used ───────
   var applyHref = (function () {

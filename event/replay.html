@@ -15,14 +15,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700&display=swap" />
 
   <!-- ============================================================
-       REPLAY VIDEOS: paste each recording's share link between the quotes.
-       Works with YouTube (unlisted is fine), Vimeo (incl. unlisted links with the hash) or a Zoom recording share link.
-       Leave it empty ('') and the page shows a clean "Day X replay coming soon" card instead of a player.
+       REPLAY VIDEOS: one value per day. Paste a Wistia media id (e.g. bgqgv5xzds) or a Wistia, YouTube (unlisted is fine),
+       Vimeo (unlisted is fine) or Zoom recording share link. Leave it empty ('') and the page shows a clean
+       "Day X replay coming soon" card instead of a player.
        Zoom passcode (optional): only if the Zoom link needs one and you want it shown under the button.
        ============================================================ -->
   <script>
     window.REPLAY_VIDEOS = {
-      day1: '',
+      day1: 'bgqgv5xzds',   // Day 1 GA replay (Wistia, 1h49m)
       day2: '',
       day1ZoomPasscode: '',
       day2ZoomPasscode: ''
@@ -85,7 +85,7 @@
 
       <div class="rp-days">
         <article class="rp-day" id="day1" data-day="1">
-          <div class="rp-player" data-player="day1">
+          <div class="rp-player" data-player="day1" data-label="Day 1" data-kind="ga">
             <img class="rp-poster" src="img/day1-thumb.jpg" alt="Day 1 replay: Your life is backwards" width="1280" height="720" />
           </div>
           <div class="rp-meta">
@@ -101,7 +101,7 @@
         </article>
 
         <article class="rp-day" id="day2" data-day="2">
-          <div class="rp-player" data-player="day2">
+          <div class="rp-player" data-player="day2" data-label="Day 2" data-kind="ga">
             <img class="rp-poster" src="img/day2-thumb.jpg" alt="Day 2 replay: Installing the Operating System" width="1280" height="720" />
           </div>
           <div class="rp-meta">

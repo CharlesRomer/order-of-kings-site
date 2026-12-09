@@ -15,9 +15,10 @@
 .rp-list li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-light); }
 
 /* Player: poster + play button, swapped for the embed on click */
-.rp-player { position: relative; aspect-ratio: 16/9; background: var(--deep); border-bottom: 1px solid var(--border); }
+.rp-player { position: relative; overflow: hidden; aspect-ratio: 16/9; background: var(--deep); border-bottom: 1px solid var(--border); }
 .rp-poster { width: 100%; height: 100%; object-fit: cover; }
 .rp-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rp-player wistia-player { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .rp-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border: 0; cursor: pointer; text-decoration: none; color: #fff;
   background: radial-gradient(circle at 50% 50%, rgba(6,6,8,0.25), rgba(6,6,8,0.6)); transition: background .2s; }
 .rp-play:hover, .rp-play:focus-visible { background: radial-gradient(circle at 50% 50%, rgba(6,6,8,0.15), rgba(6,6,8,0.5)); }
@@ -70,3 +71,8 @@
   .rp-soon-sub { font-size: 13px; }
   body[data-page="replay"] { padding-bottom: 76px; }
 }
+
+/* VIP replay page (/replay-vip): gold accents to match the VIP pages */
+body[data-page="replay-vip"] .rp-vip-badge { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: var(--pill); font-family: var(--font-ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #d4b483; border: 1px solid rgba(212,180,131,0.5); background: rgba(212,180,131,0.1); vertical-align: middle; }
+.rp-vip-note { margin-top: 18px; text-align: center; font-size: 14.5px; color: var(--white-60); }
+.rp-vip-note a { color: var(--blue-light); }
