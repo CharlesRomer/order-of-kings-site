@@ -56,6 +56,60 @@
     }
   }
 
+  // ── Clock: real time, or ?now=2026-12-09T10:30-08:00 to preview a state (the clock keeps ticking from there) ──
+  var nowOffset = 0;
+  (function () {
+    var q = qs.get('now'); if (!q) return;
+    var t = Date.parse(q.replace(' ', '+'));   // a "+" in a URL arrives as a space
+    if (!isNaN(t)) { nowOffset = t - Date.now(); console.info('replay: previewing as of', new Date(t).toISOString()); }
+  })();
+  function now() { return Date.now() + nowOffset; }
+  var ptDay = function (t) { return new Date(t).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' }); };
+  function fmtLeft(ms) {
+    var sec = Math.max(1, Math.ceil(ms / 1000));     // never shows 0 or less; at 0 we switch to "happening now"
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d ? d + 'd ' : '') + p2(h) + ':' + p2(m) + ':' + p2(x);
+  }
+
+  // A slot with no video yet and a schedule (data-start / data-end, UTC): upcoming -> live -> uploading, switching on its own.
+  function scheduleSlot(box, label, props) {
+    var start = Date.parse(box.getAttribute('data-start')), end = Date.parse(box.getAttribute('data-end'));
+    var when = box.getAttribute('data-when') || '', when2 = box.getAttribute('data-when2') || '';
+    var day = label.replace(/\s*VIP$/, '');
+    var ov = document.createElement('div'); ov.className = 'rp-overlay'; box.appendChild(ov);
+    var state = '', cd = null;
+    function render() {
+      var t = now();
+      var st = t < start ? 'upcoming' : t < end ? 'live' : 'uploading';
+      if (st === 'upcoming' && start - t < 1000) st = 'live';   // never sit at 00:00:00
+      if (st !== state) {
+        state = st;
+        box.setAttribute('data-state', st);
+        if (st === 'upcoming') {
+          ov.innerHTML = '<span class="rp-soon-badge">Coming up</span><p class="rp-soon-title">' + day + ' is coming up</p>' +
+            '<p class="rp-soon-sub">' + when + '</p>' + (when2 ? '<p class="rp-soon-sub rp-when2">' + when2 + '</p>' : '') + '<p class="rp-cd" aria-live="off"><small>Starts in</small><b></b></p>';
+          cd = ov.querySelector('.rp-cd b');
+        } else if (st === 'live') {
+          ov.innerHTML = '<span class="rp-soon-badge rp-live"><i></i>Live now</span><p class="rp-soon-title">' + day + ' is happening now</p>' +
+            '<p class="rp-soon-sub">The replay will be posted right here after the session ends.</p>';
+          cd = null;
+        } else {
+          var sameDay = ptDay(t) === ptDay(end);
+          ov.innerHTML = '<span class="rp-soon-badge">Uploading</span><p class="rp-soon-title">' + day + ' just wrapped</p>' +
+            '<p class="rp-soon-sub">The replay is uploading and will be posted here ' + (sameDay ? 'later today' : 'soon') + '.</p>';
+          cd = null;
+        }
+        track('replay_coming_soon_seen', Object.assign({ state: st }, props));
+      }
+      if (cd) cd.textContent = fmtLeft(start - t);
+      if (st !== 'uploading') setTimeout(render, 1000 - (now() % 1000) + 5);
+      else if (sameDayTimer(t, end)) setTimeout(render, 60000);    // flip "later today" -> "soon" after midnight PT
+    }
+    function sameDayTimer(t, e) { return ptDay(t) === ptDay(e); }
+    render();
+  }
+
   var PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 
   // Each slot in the HTML: <div class="rp-player" data-player="<config key>" data-label="Day 1" data-kind="ga|vip">
@@ -70,6 +124,7 @@
 
     if (!v) {
       box.classList.add('is-soon');
+      if (box.hasAttribute('data-start')) return scheduleSlot(box, label, props);
       box.insertAdjacentHTML('beforeend',
         '<div class="rp-overlay"><span class="rp-soon-badge">Coming soon</span>' +
         '<p class="rp-soon-title">' + label + ' replay coming soon</p>' +
@@ -172,4 +227,5 @@
   }, { passive: true });
 
   window.__replayParse = parseVideo; // for tests
+  window.__replayFmt = fmtLeft;
 })();
