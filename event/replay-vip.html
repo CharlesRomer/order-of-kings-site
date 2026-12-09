@@ -13,15 +13,15 @@
 
   <!-- ============================================================
        VIP REPLAY VIDEOS (this page is unlisted: send the link to VIP buyers only).
-       One value per VIP session: a Wistia media id (e.g. xhynocg8rz) or a Wistia, YouTube, Vimeo or Zoom link.
+       One value per recording (VIP hour and main session for each day): a Wistia media id (e.g. xhynocg8rz) or a Wistia, YouTube, Vimeo or Zoom link.
        Leave it empty ('') and the page shows a clean "coming soon" card instead of a player.
        ============================================================ -->
   <script>
     window.REPLAY_VIDEOS = {
-      vipDay1: 'xhynocg8rz',   // Day 1 VIP replay (Wistia, 52m)
-      vipDay2: '',
-      vipDay1ZoomPasscode: '',
-      vipDay2ZoomPasscode: ''
+      vipDay1: 'xhynocg8rz',   // Day 1 VIP hour replay (Wistia, 52m)
+      day1: 'bgqgv5xzds',      // Day 1 main session replay (Wistia, 1h49m)
+      vipDay2: '',             // Day 2 VIP hour
+      day2: ''                 // Day 2 main session
     };
   </script>
 
@@ -75,34 +75,58 @@
     <div class="container">
       <div class="hero-head">
         <span class="label">Designed Backwards · VIP replays</span>
-        <h1 class="h1">Your VIP sessions with Dan. Then take the <span class="accent">next step</span>.</h1>
-        <p class="lead">Thank you for joining the VIP hours. Here are the recordings of the live VIP sessions with Dan, to watch at your own pace, as many times as you need.</p>
+        <h1 class="h1">Your VIP replays. Then take the <span class="accent">next step</span>.</h1>
+        <p class="lead">Thank you for joining the VIP hours. Here is everything from both days: each VIP hour with Dan and the full main session, to watch at your own pace, as many times as you need.</p>
       </div>
 
+      <h2 class="rp-dayhead"><span>Day 1</span> Tuesday, December 8</h2>
       <div class="rp-days">
         <article class="rp-day" id="vip-day1">
-          <div class="rp-player" data-player="vipDay1" data-label="Day 1 VIP" data-kind="vip">
-            <img class="rp-poster" src="img/day1-thumb.jpg" alt="Day 1 VIP session replay" width="1280" height="720" />
+          <div class="rp-player" data-player="vipDay1" data-label="Day 1 VIP hour" data-name="The Day 1 VIP hour" data-kind="vip">
+            <img class="rp-poster" src="img/day1-thumb.jpg" alt="Day 1 VIP hour replay" width="1280" height="720" />
           </div>
           <div class="rp-meta">
-            <div class="day-top"><span class="day-num">Day 1 <span class="rp-vip-badge">VIP</span></span><span class="day-date">Tuesday, December 8</span></div>
-            <h2 class="h3">Day 1 VIP session</h2>
-            <p class="rp-sub">The live VIP hour with Dan on Tuesday, December 8.</p>
+            <div class="day-top"><span class="day-num">Day 1 <span class="rp-vip-badge">VIP hour</span></span><span class="day-date">Tuesday, December 8</span></div>
+            <h2 class="h3">Day 1 VIP hour</h2>
+            <p class="rp-sub">The live VIP hour with Dan.</p>
           </div>
         </article>
-
-        <article class="rp-day" id="vip-day2">
-          <div class="rp-player" data-player="vipDay2" data-label="Day 2 VIP" data-kind="vip" data-start="2026-12-09T17:00:00Z" data-end="2026-12-09T20:30:00Z" data-when="VIP hour: Wednesday, December 9 &middot; 9:00 AM PT / 12 PM ET" data-when2="Main session follows at 10:00 AM PT / 1 PM ET">
-            <img class="rp-poster" src="img/day2-thumb.jpg" alt="Day 2 VIP session replay" width="1280" height="720" />
+        <article class="rp-day" id="ga-day1">
+          <div class="rp-player" data-player="day1" data-label="Day 1 main session" data-name="The Day 1 main session" data-kind="ga">
+            <img class="rp-poster" src="img/day1-thumb.jpg" alt="Day 1 main session replay" width="1280" height="720" />
           </div>
           <div class="rp-meta">
-            <div class="day-top"><span class="day-num">Day 2 <span class="rp-vip-badge">VIP</span></span><span class="day-date">Wednesday, December 9</span></div>
-            <h2 class="h3">Day 2 VIP session</h2>
-            <p class="rp-sub">The live VIP hour with Dan on Wednesday, December 9.</p>
+            <div class="day-top"><span class="day-num">Day 1 <span class="rp-main-badge">Main session</span></span><span class="day-date">Tuesday, December 8</span></div>
+            <h2 class="h3">Designed Backwards</h2>
+            <p class="rp-sub">The full Day 1 main session: see exactly where it broke.</p>
           </div>
         </article>
       </div>
-      <p class="rp-vip-note">Looking for the main sessions? <a href="/replay">Watch the Day 1 and Day 2 replays &rarr;</a><br />This page is for VIP members, so please don&rsquo;t share the link.</p>
+
+      <h2 class="rp-dayhead"><span>Day 2</span> Wednesday, December 9</h2>
+      <div class="rp-days">
+        <article class="rp-day" id="vip-day2">
+          <div class="rp-player" data-player="vipDay2" data-label="Day 2 VIP hour" data-name="The Day 2 VIP hour" data-kind="vip" data-start="2026-12-09T17:00:00Z" data-end="2026-12-09T18:00:00Z" data-when="Wednesday, December 9 &middot; 9:00 AM PT / 12 PM ET">
+            <img class="rp-poster" src="img/day2-thumb.jpg" alt="Day 2 VIP hour replay" width="1280" height="720" />
+          </div>
+          <div class="rp-meta">
+            <div class="day-top"><span class="day-num">Day 2 <span class="rp-vip-badge">VIP hour</span></span><span class="day-date">Wednesday, December 9</span></div>
+            <h2 class="h3">Day 2 VIP hour</h2>
+            <p class="rp-sub">The live VIP hour with Dan.</p>
+          </div>
+        </article>
+        <article class="rp-day" id="ga-day2">
+          <div class="rp-player" data-player="day2" data-label="Day 2 main session" data-name="The Day 2 main session" data-kind="ga" data-start="2026-12-09T18:00:00Z" data-end="2026-12-09T20:30:00Z" data-when="Wednesday, December 9 &middot; 10:00 AM PT / 1 PM ET">
+            <img class="rp-poster" src="img/day2-thumb.jpg" alt="Day 2 main session replay" width="1280" height="720" />
+          </div>
+          <div class="rp-meta">
+            <div class="day-top"><span class="day-num">Day 2 <span class="rp-main-badge">Main session</span></span><span class="day-date">Wednesday, December 9</span></div>
+            <h2 class="h3">Installing the Operating System</h2>
+            <p class="rp-sub">The full Day 2 main session: put it back, and build what makes it hold.</p>
+          </div>
+        </article>
+      </div>
+      <p class="rp-vip-note">This page is for VIP members, so please don&rsquo;t share the link.</p>
 
       <!-- CTA 1: right under the videos -->
       <div class="rp-apply-card" id="apply">
