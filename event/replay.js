@@ -208,6 +208,14 @@
     });
   });
 
+  // VIP workbook (only on /replay-vip)
+  document.querySelectorAll('[data-workbook-action]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      track(a.getAttribute('data-workbook-action') === 'download' ? 'replay_workbook_download' : 'replay_workbook_view',
+        { workbook: 'holy_spirit_economics', file: a.getAttribute('href') });
+    });
+  });
+
   // FAQ opens
   document.querySelectorAll('.faq details').forEach(function (d) {
     d.addEventListener('toggle', function () {

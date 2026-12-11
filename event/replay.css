@@ -123,3 +123,15 @@ body[data-page="replay-vip"] .rp-main-badge { display: inline-block; margin-left
 @media (max-width: 340px) { .rp-slides-act { grid-template-columns: 1fr; } }
 .rp-meta .day-top { flex-wrap: wrap; row-gap: 2px; }
 .rp-meta .day-num { white-space: nowrap; }
+
+/* VIP workbook card (/replay-vip only): same parts as the slides card, gold VIP accent, full width */
+.rp-workbook { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: 20px 28px; align-items: center; margin: 0 0 36px; padding: 22px 26px; border-radius: var(--radius);
+  border: 1px solid rgba(212,180,131,0.4); background: linear-gradient(120deg, rgba(212,180,131,0.1), rgba(212,180,131,0.02) 70%), var(--surface); }
+.rp-workbook .rp-slides-act { margin-top: 0; }
+.rp-workbook .rp-slides-txt b { font-size: 17px; }
+.rp-wb-ico { color: #d4b483; background: rgba(212,180,131,0.12); border-color: rgba(212,180,131,0.4); }
+.rp-sbtn-gold { color: #fff; border-color: rgba(212,180,131,0.6); background: rgba(212,180,131,0.14); }
+.rp-sbtn-gold:hover, .rp-sbtn-gold:focus-visible { background: rgba(212,180,131,0.24); border-color: #d4b483; }
+@media (max-width: 960px) { .rp-workbook { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .rp-workbook { padding: 18px; margin-bottom: 28px; } }
+.rp-slides-txt small { display: block; line-height: 1.45; margin-top: 2px; }
