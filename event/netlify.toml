@@ -59,3 +59,10 @@
   from = "/replays"
   to = "/replay"
   status = 301
+
+# Replay slide decks (PDF), linked from /replay and /replay-vip. Not indexed by search engines.
+[[headers]]
+  for = "/slides/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=3600"

@@ -199,6 +199,15 @@
     });
   });
 
+  // Slides (PDF) buttons next to each day's video
+  document.querySelectorAll('[data-slides]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var box = a.closest('[data-slides-day]');
+      track(a.getAttribute('data-slides') === 'download' ? 'replay_slides_download' : 'replay_slides_view',
+        { day: 'Day ' + (box ? box.getAttribute('data-slides-day') : ''), file: a.getAttribute('href') });
+    });
+  });
+
   // FAQ opens
   document.querySelectorAll('.faq details').forEach(function (d) {
     d.addEventListener('toggle', function () {
