@@ -99,3 +99,27 @@ body[data-page="replay-vip"] .rp-vip-badge { display: inline-block; margin-left:
 .rp-dayhead span { font-family: var(--font-title); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--white); }
 .rp-days + .rp-dayhead { margin-top: 40px; }
 body[data-page="replay-vip"] .rp-main-badge { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: var(--pill); font-family: var(--font-ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-light); border: 1px solid rgba(59,130,246,0.45); background: var(--blue-dim); vertical-align: middle; }
+
+/* Slides (PDF) control inside each day's card */
+.rp-meta { flex: 1; display: flex; flex-direction: column; }
+.rp-slides { margin-top: auto; padding-top: 22px; }
+.rp-slides::before { content: ''; display: block; height: 1px; background: var(--border); margin: 0 0 18px; }
+.rp-slides-head { display: flex; align-items: center; gap: 12px; }
+.rp-slides-ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--blue-light); background: var(--blue-dim); border: 1px solid rgba(59,130,246,0.35); }
+.rp-slides-ico svg { width: 22px; height: 22px; }
+.rp-slides-txt b { display: block; font-family: var(--font-title); font-weight: 600; font-size: 16px; color: var(--white); line-height: 1.25; }
+.rp-slides-txt small { font-size: 13px; color: var(--white-40); }
+.rp-slides-note { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; color: var(--white-80); background: rgba(37,99,235,0.08); border: 1px solid rgba(59,130,246,0.25); }
+.rp-slides-note b { color: var(--white); font-weight: 600; }
+.rp-slides-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.rp-sbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 11px 16px; border-radius: var(--pill); text-decoration: none;
+  font-family: var(--font-ui); font-weight: 700; font-size: 13.5px; letter-spacing: 0.03em; color: var(--white-80); border: 1px solid var(--white-20); background: transparent; transition: border-color .2s, color .2s, background .2s; }
+.rp-sbtn:hover, .rp-sbtn:focus-visible { border-color: var(--white-60); color: #fff; }
+.rp-sbtn:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 2px; }
+.rp-sbtn svg { width: 17px; height: 17px; flex: none; }
+.rp-sbtn-view { color: #fff; border-color: rgba(59,130,246,0.55); background: var(--blue-dim); }
+.rp-sbtn-view:hover, .rp-sbtn-view:focus-visible { background: rgba(37,99,235,0.2); border-color: var(--blue-light); }
+@media (max-width: 640px) { .rp-sbtn { padding: 10px 10px; gap: 6px; font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; } .rp-sbtn svg { width: 16px; height: 16px; } }
+@media (max-width: 340px) { .rp-slides-act { grid-template-columns: 1fr; } }
+.rp-meta .day-top { flex-wrap: wrap; row-gap: 2px; }
+.rp-meta .day-num { white-space: nowrap; }
